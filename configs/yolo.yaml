@@ -1,0 +1,11 @@
+# YOLO detector baseline (E3 in the experiment table).
+# Only files already on this machine are used; nothing is downloaded.
+weights: weights/yolo26n.pt   # put yolo26n.pt here (or pass --weights on the command line)
+epochs: 60
+imgsz: 640
+batch: 16
+seed: 3407
+workers: 0
+patience: 30
+# Confidence threshold for turning detections into a scene label.
+scene_conf_threshold: 0.25

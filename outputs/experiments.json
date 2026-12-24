@@ -1,0 +1,1256 @@
+[
+  {
+    "run_id": "pilot_native_01",
+    "kind": "pilot",
+    "created_utc": "2026-12-12T12:03:19Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 3407
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "image_resize": "max",
+      "max_steps": 20
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\pilot_native_01",
+    "run_dir": "outputs\\runs\\pilot_native_01",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "stratified, up to 50 per scene label",
+        "selected_records": 200,
+        "scene_labels": {
+          "fire_and_smoke": 50,
+          "fire_only": 50,
+          "neither": 50,
+          "smoke_only": 50
+        }
+      }
+    },
+    "result": {
+      "optimizer_steps": 20,
+      "examples_seen": 160,
+      "seconds": 119.0,
+      "seconds_per_example": 0.7436,
+      "loss": {
+        "logged_points": 5,
+        "first_logged_loss": 0.9857771992683411,
+        "last_logged_loss": 0.5005975723266601,
+        "median_second_half_loss": 0.5734098434448243
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.543,
+        "reserved_gb": 3.542,
+        "peak_allocated_gb": 4.962,
+        "peak_reserved_gb": 5.895
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.525, 0.375, 0.05, 0.05]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 64,
+        "prompt_tokens": 201,
+        "seconds": 9.283,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        781
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        2304,
+        1536
+      ],
+      "image_grid": [
+        1,
+        36,
+        64
+      ],
+      "visual_tokens_expected": 576,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 576,
+      "supervised_tokens": 69,
+      "total_tokens": 781,
+      "first_supervised_position": 711,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": true, \"objects\": [{\"class\": \"smoke\", \"bbox_xywh_normalized\": [0.48, 0.5087, 0"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.61
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 69.41
+    }
+  },
+  {
+    "run_id": "full_e1_native_r8",
+    "kind": "full",
+    "created_utc": "2026-12-12T13:52:05Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 3407
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_native_r8",
+    "run_dir": "outputs\\runs\\full_e1_native_r8",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        }
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 6413.5,
+      "seconds_per_example": 0.4364,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.9519449472427368,
+        "last_logged_loss": 0.23785579204559326,
+        "median_second_half_loss": 0.3290212631225586
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.542,
+        "reserved_gb": 3.544,
+        "peak_allocated_gb": 4.798,
+        "peak_reserved_gb": 6.054
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.5688, 0.3889, 0.075, 0.0556]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 69,
+        "prompt_tokens": 201,
+        "seconds": 8.921,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        422
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        1040,
+        1536
+      ],
+      "image_grid": [
+        1,
+        26,
+        40
+      ],
+      "visual_tokens_expected": 260,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 260,
+      "supervised_tokens": 26,
+      "total_tokens": 422,
+      "first_supervised_position": 395,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "Experiment E1: language-side LoRA r8, 1 epoch, native image resolution",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.59
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 69.31
+    }
+  },
+  {
+    "run_id": "full_e1_native_r8_seed2",
+    "kind": "full",
+    "created_utc": "2026-12-14T22:40:38Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 1234
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 1234,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_native_r8_seed2",
+    "run_dir": "outputs\\runs\\full_e1_native_r8_seed2",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        },
+        "data_dir": "data\\processed"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 6580.9,
+      "seconds_per_example": 0.4478,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.4923449158668518,
+        "last_logged_loss": 0.3053724765777588,
+        "median_second_half_loss": 0.32482367753982544
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.542,
+        "reserved_gb": 3.506,
+        "peak_allocated_gb": 5.075,
+        "peak_reserved_gb": 6.736
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.5625, 0.3889, 0.0625, 0.0556]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 70,
+        "prompt_tokens": 201,
+        "seconds": 10.358,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        1042
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        3520,
+        1536
+      ],
+      "image_grid": [
+        1,
+        44,
+        80
+      ],
+      "visual_tokens_expected": 880,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 880,
+      "supervised_tokens": 26,
+      "total_tokens": 1042,
+      "first_supervised_position": 1015,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.6
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 62.82
+    }
+  },
+  {
+    "run_id": "full_e1_r512",
+    "kind": "full",
+    "created_utc": "2026-12-15T01:56:34Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 3407
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "min",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_r512",
+    "run_dir": "outputs\\runs\\full_e1_r512",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        },
+        "data_dir": "data\\processed"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 4634.8,
+      "seconds_per_example": 0.3154,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.9502053260803223,
+        "last_logged_loss": 0.24955322742462158,
+        "median_second_half_loss": 0.3445619225502014
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.545,
+        "reserved_gb": 3.588,
+        "peak_allocated_gb": 4.668,
+        "peak_reserved_gb": 4.964
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.575, 0.3917, 0.0625, 0.0583]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 69,
+        "prompt_tokens": 201,
+        "seconds": 9.881,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        322
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        640,
+        1536
+      ],
+      "image_grid": [
+        1,
+        20,
+        32
+      ],
+      "visual_tokens_expected": 160,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 160,
+      "supervised_tokens": 26,
+      "total_tokens": 322,
+      "first_supervised_position": 295,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.58
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 62.72
+    }
+  },
+  {
+    "run_id": "full_e1_foldersplit",
+    "kind": "full",
+    "created_utc": "2026-12-15T05:38:25Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 3407
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_foldersplit",
+    "run_dir": "outputs\\runs\\full_e1_foldersplit",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 13926,
+        "dropped_too_long": 220,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 13706,
+        "scene_labels": {
+          "fire_and_smoke": 2837,
+          "fire_only": 743,
+          "neither": 6342,
+          "smoke_only": 3784
+        },
+        "data_dir": "data\\processed_folder_split"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1714,
+      "examples_seen": 13712,
+      "seconds": 5585.4,
+      "seconds_per_example": 0.4073,
+      "loss": {
+        "logged_points": 343,
+        "first_logged_loss": 0.863916277885437,
+        "last_logged_loss": 0.2980064392089844,
+        "median_second_half_loss": 0.33000520467758176
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.542,
+        "reserved_gb": 2.651,
+        "peak_allocated_gb": 4.784,
+        "peak_reserved_gb": 6.816
+      },
+      "reload_inference": {
+        "image": "images/val/WEB00699.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}",
+        "new_tokens": 26,
+        "prompt_tokens": 355,
+        "seconds": 2.157,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        284
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        308,
+        1536
+      ],
+      "image_grid": [
+        1,
+        22,
+        14
+      ],
+      "visual_tokens_expected": 77,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 77,
+      "supervised_tokens": 71,
+      "total_tokens": 284,
+      "first_supervised_position": 212,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": true, \"objects\": [{\"class\": \"smoke\", \"bbox_xywh_normalized\": [0.5127, 0.5198,"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.6
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 62.62
+    }
+  },
+  {
+    "run_id": "full_e1_visionlora",
+    "kind": "full",
+    "created_utc": "2026-12-15T10:15:12Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": true,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 3407
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_visionlora",
+    "run_dir": "outputs\\runs\\full_e1_visionlora",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        },
+        "data_dir": "data\\processed"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 1174.9,
+      "seconds_per_example": 0.0799,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.9523259997367859,
+        "last_logged_loss": 0.22061264514923096,
+        "median_second_half_loss": 0.3112102746963501
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.562,
+        "reserved_gb": 3.792,
+        "peak_allocated_gb": 5.082,
+        "peak_reserved_gb": 6.742
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.5688, 0.3917, 0.075, 0.0556]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 69,
+        "prompt_tokens": 201,
+        "seconds": 5.336,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        1042
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        3520,
+        1536
+      ],
+      "image_grid": [
+        1,
+        44,
+        80
+      ],
+      "visual_tokens_expected": 880,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 880,
+      "supervised_tokens": 26,
+      "total_tokens": 1042,
+      "first_supervised_position": 1015,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.57
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 62.49
+    }
+  },
+  {
+    "run_id": "full_e1_visionlora_seed2",
+    "kind": "full",
+    "created_utc": "2026-12-16T20:20:29Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": true,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 1234
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 1234,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_visionlora_seed2",
+    "run_dir": "outputs\\runs\\full_e1_visionlora_seed2",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        },
+        "data_dir": "data\\processed"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 9870.7,
+      "seconds_per_example": 0.6717,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.48412469029426575,
+        "last_logged_loss": 0.28716363906860354,
+        "median_second_half_loss": 0.31096165180206303
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.561,
+        "reserved_gb": 3.716,
+        "peak_allocated_gb": 5.023,
+        "peak_reserved_gb": 6.495
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.575, 0.3917, 0.0625, 0.0528]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 69,
+        "prompt_tokens": 201,
+        "seconds": 5.993,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        1042
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        3520,
+        1536
+      ],
+      "image_grid": [
+        1,
+        44,
+        80
+      ],
+      "visual_tokens_expected": 880,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 880,
+      "supervised_tokens": 26,
+      "total_tokens": 1042,
+      "first_supervised_position": 1015,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.58
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 25.01
+    }
+  },
+  {
+    "run_id": "full_e1_visionlora_seed3",
+    "kind": "full",
+    "created_utc": "2026-12-17T00:30:01Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": true,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 2025
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 2025,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_visionlora_seed3",
+    "run_dir": "outputs\\runs\\full_e1_visionlora_seed3",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        },
+        "data_dir": "data\\processed"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 9765.0,
+      "seconds_per_example": 0.6645,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.7112392783164978,
+        "last_logged_loss": 0.29090304374694825,
+        "median_second_half_loss": 0.31122406721115115
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.561,
+        "reserved_gb": 3.59,
+        "peak_allocated_gb": 5.094,
+        "peak_reserved_gb": 6.604
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": true, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.572, 0.3972, 0.0625, 0.05]}, {\"class\": \"smoke\", \"bbox_xywh_normalized\": [0.572, 0.3861, 0.125, 0.0667]}], \"scene_label\": \"fire_and_smoke\"}",
+        "new_tokens": 112,
+        "prompt_tokens": 201,
+        "seconds": 10.292,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        1013
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        3404,
+        1536
+      ],
+      "image_grid": [
+        1,
+        46,
+        74
+      ],
+      "visual_tokens_expected": 851,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 851,
+      "supervised_tokens": 26,
+      "total_tokens": 1013,
+      "first_supervised_position": 986,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.58
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 24.88
+    }
+  },
+  {
+    "run_id": "full_e1_native_r8_retime",
+    "kind": "full",
+    "created_utc": "2026-12-17T20:28:17Z",
+    "status": "completed",
+    "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true,
+      "random_state": 3407
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit",
+      "save_strategy": "steps",
+      "save_steps": 400,
+      "image_resize": "max",
+      "max_steps": -1
+    },
+    "max_seq_length": 2048,
+    "adapter_path": "outputs\\adapters\\full_e1_native_r8_retime",
+    "run_dir": "outputs\\runs\\full_e1_native_r8_retime",
+    "dataset": {
+      "split_source": "lists",
+      "manifest_sha256": "76a8636a1e1b4ccef8f1f7fe21cccd134ace5df9f5a723f32417bfea7fb75aef",
+      "selection": {
+        "input_records": 14843,
+        "dropped_too_long": 153,
+        "unmeasured": 0,
+        "selection": "all",
+        "selected_records": 14690,
+        "scene_labels": {
+          "fire_and_smoke": 3076,
+          "fire_only": 836,
+          "neither": 6760,
+          "smoke_only": 4018
+        },
+        "data_dir": "data\\processed"
+      }
+    },
+    "result": {
+      "optimizer_steps": 1837,
+      "examples_seen": 14696,
+      "seconds": 5245.7,
+      "seconds_per_example": 0.357,
+      "loss": {
+        "logged_points": 368,
+        "first_logged_loss": 0.9519449472427368,
+        "last_logged_loss": 0.2362131118774414,
+        "median_second_half_loss": 0.3282585382461548
+      },
+      "gpu_memory": {
+        "allocated_gb": 2.542,
+        "reserved_gb": 3.557,
+        "peak_allocated_gb": 4.711,
+        "peak_reserved_gb": 5.914
+      },
+      "reload_inference": {
+        "image": "images/train/WEB04687.jpg",
+        "split": "val",
+        "mode": "single",
+        "output_text": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.5625, 0.3917, 0.0625, 0.0556]}], \"scene_label\": \"fire_only\"}",
+        "new_tokens": 70,
+        "prompt_tokens": 201,
+        "seconds": 10.053,
+        "json_parsed": true,
+        "schema_valid": true,
+        "errors": []
+      }
+    },
+    "first_batch": {
+      "batch_shape": [
+        1,
+        422
+      ],
+      "keys": [
+        "attention_mask",
+        "image_grid_thw",
+        "input_ids",
+        "labels",
+        "mm_token_type_ids",
+        "pixel_values"
+      ],
+      "pixel_values_shape": [
+        1040,
+        1536
+      ],
+      "image_grid": [
+        1,
+        26,
+        40
+      ],
+      "visual_tokens_expected": 260,
+      "image_token_id": 151655,
+      "image_tokens_in_input": 260,
+      "supervised_tokens": 26,
+      "total_tokens": 422,
+      "first_supervised_position": 395,
+      "supervised_text_start": "{\"fire_detected\": false, \"smoke_detected\": false, \"objects\": [], \"scene_label\": \"neither\"}\n"
+    },
+    "notes": "",
+    "environment": {
+      "python": "3.13.18",
+      "platform": "Windows 11",
+      "executable": "python.exe",
+      "packages": {
+        "unsloth": "2026.12.7",
+        "unsloth_zoo": "2026.12.6",
+        "torch": "2.13.0+cu130",
+        "transformers": "5.5.4",
+        "trl": "0.23.1",
+        "peft": "0.18.1",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.14.0",
+        "datasets": "4.8.4",
+        "PIL": "13.0.0"
+      },
+      "torch_cuda": "13.0",
+      "cuda_available": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "total_vram_gb": 8.55,
+        "free_vram_gb_before_load": 1.61
+      },
+      "bf16_supported": true,
+      "disk_free_gb_working_drive": 37.65
+    }
+  }
+]

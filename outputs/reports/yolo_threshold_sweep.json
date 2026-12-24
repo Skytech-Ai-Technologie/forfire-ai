@@ -1,0 +1,188 @@
+{
+  "run_id": "yolo26n_dfire",
+  "output_name": "yolo26n_dfire_tuned",
+  "weights": "runs\\detect\\outputs\\yolo\\yolo26n_dfire\\weights\\best.pt",
+  "validation_records": 3083,
+  "test_records": 3130,
+  "old_threshold": 0.25,
+  "chosen_threshold": 0.15,
+  "low_conf": 0.01,
+  "validation_sweep": [
+    {
+      "threshold": 0.05,
+      "accuracy": 0.9010703859876743,
+      "macro_f1": 0.7972786773280163
+    },
+    {
+      "threshold": 0.1,
+      "accuracy": 0.9078819331819656,
+      "macro_f1": 0.820711319061588
+    },
+    {
+      "threshold": 0.15,
+      "accuracy": 0.9137204022056439,
+      "macro_f1": 0.8427142272701816
+    },
+    {
+      "threshold": 0.2,
+      "accuracy": 0.9117742458644178,
+      "macro_f1": 0.8479942401818582
+    },
+    {
+      "threshold": 0.25,
+      "accuracy": 0.9056114174505352,
+      "macro_f1": 0.8398293984404216
+    },
+    {
+      "threshold": 0.3,
+      "accuracy": 0.8965293545248135,
+      "macro_f1": 0.8292358952351077
+    },
+    {
+      "threshold": 0.35,
+      "accuracy": 0.8861498540382744,
+      "macro_f1": 0.821861333371666
+    },
+    {
+      "threshold": 0.4,
+      "accuracy": 0.8666882906260136,
+      "macro_f1": 0.8001518909356827
+    },
+    {
+      "threshold": 0.45,
+      "accuracy": 0.8469023678235484,
+      "macro_f1": 0.7760839332814172
+    },
+    {
+      "threshold": 0.5,
+      "accuracy": 0.8141420694129095,
+      "macro_f1": 0.7378897683616841
+    },
+    {
+      "threshold": 0.55,
+      "accuracy": 0.7810574116120662,
+      "macro_f1": 0.696671245194613
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.7437560817385663,
+      "macro_f1": 0.6496466891614092
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.6574764839442102,
+      "macro_f1": 0.5224198824422357
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.5569250729808628,
+      "macro_f1": 0.34555206063435695
+    },
+    {
+      "threshold": 0.9,
+      "accuracy": 0.47324035030814143,
+      "macro_f1": 0.17287946428571432
+    }
+  ],
+  "test_sweep": [
+    {
+      "threshold": 0.05,
+      "accuracy": 0.917891373801917,
+      "macro_f1": 0.8557743813723271
+    },
+    {
+      "threshold": 0.1,
+      "accuracy": 0.9265175718849841,
+      "macro_f1": 0.8677394697080745
+    },
+    {
+      "threshold": 0.15,
+      "accuracy": 0.9265175718849841,
+      "macro_f1": 0.8673043136855045
+    },
+    {
+      "threshold": 0.2,
+      "accuracy": 0.9252396166134186,
+      "macro_f1": 0.869588956847627
+    },
+    {
+      "threshold": 0.25,
+      "accuracy": 0.9236421725239616,
+      "macro_f1": 0.8639702836489951
+    },
+    {
+      "threshold": 0.3,
+      "accuracy": 0.9086261980830671,
+      "macro_f1": 0.8472700869888072
+    },
+    {
+      "threshold": 0.35,
+      "accuracy": 0.8980830670926517,
+      "macro_f1": 0.8367674204439316
+    },
+    {
+      "threshold": 0.4,
+      "accuracy": 0.8750798722044728,
+      "macro_f1": 0.8116601402984406
+    },
+    {
+      "threshold": 0.45,
+      "accuracy": 0.8527156549520767,
+      "macro_f1": 0.7820545179602841
+    },
+    {
+      "threshold": 0.5,
+      "accuracy": 0.821405750798722,
+      "macro_f1": 0.7421208794709161
+    },
+    {
+      "threshold": 0.55,
+      "accuracy": 0.7830670926517572,
+      "macro_f1": 0.6886678086901838
+    },
+    {
+      "threshold": 0.6,
+      "accuracy": 0.7492012779552716,
+      "macro_f1": 0.6422202621699011
+    },
+    {
+      "threshold": 0.7,
+      "accuracy": 0.6600638977635783,
+      "macro_f1": 0.5248053296829084
+    },
+    {
+      "threshold": 0.8,
+      "accuracy": 0.5584664536741214,
+      "macro_f1": 0.33837669514483215
+    },
+    {
+      "threshold": 0.9,
+      "accuracy": 0.46932907348242814,
+      "macro_f1": 0.1641806789125112
+    }
+  ],
+  "test_at_chosen": {
+    "accuracy": 0.9265175718849841,
+    "macro_f1": 0.8673043136855045,
+    "accuracy_ci": [
+      0.9169329073482428,
+      0.9357907348242811
+    ],
+    "leak_free_accuracy": 0.9089210649229332
+  },
+  "test_at_old": {
+    "threshold": 0.25,
+    "accuracy": 0.9236421725239616,
+    "macro_f1": 0.8639702836489951,
+    "leak_free_accuracy": 0.9056515646893974
+  },
+  "ultralytics_map": {
+    "map50": 0.7232727379733535,
+    "map50_95": 0.39388820394799773,
+    "per_class_map50": [
+      0.45562844202701464,
+      0.33214796586898077
+    ]
+  },
+  "note": "threshold selected on validation split by accuracy (macro-F1 tie-break); test evaluated once at that threshold"
+}

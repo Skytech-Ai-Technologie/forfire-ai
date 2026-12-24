@@ -1,0 +1,366 @@
+{
+  "dataset_root": "dfire",
+  "split_source": "lists",
+  "class_names": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "class_mapping": {
+    "fire": 1,
+    "smoke": 0
+  },
+  "summary": {
+    "splits": {
+      "test": {
+        "images": 3264,
+        "label_files": 3264,
+        "status_counts": {
+          "empty_label": 1504,
+          "invalid_annotations": 36,
+          "ok": 1724
+        },
+        "missing_label": 0,
+        "empty_label": 1504,
+        "unreadable_image": 0,
+        "invalid_annotations": 36,
+        "objects_by_class": {
+          "fire": 2127,
+          "smoke": 1827,
+          "other": 0
+        },
+        "scene_labels": {
+          "fire_and_smoke": 643,
+          "fire_only": 149,
+          "neither": 1523,
+          "smoke_only": 949
+        },
+        "excluded": 36,
+        "usable_images": 3228,
+        "usable_positive": 1724,
+        "usable_negative": 1504,
+        "distinct_sizes": 663,
+        "most_common_sizes": [
+          {
+            "width": 1280,
+            "height": 720,
+            "count": 1362
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "count": 525
+          },
+          {
+            "width": 640,
+            "height": 352,
+            "count": 95
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "count": 82
+          },
+          {
+            "width": 480,
+            "height": 360,
+            "count": 53
+          }
+        ]
+      },
+      "train": {
+        "images": 15063,
+        "label_files": 15063,
+        "status_counts": {
+          "empty_label": 6866,
+          "invalid_annotations": 220,
+          "ok": 7977
+        },
+        "missing_label": 0,
+        "empty_label": 6866,
+        "unreadable_image": 0,
+        "invalid_annotations": 220,
+        "objects_by_class": {
+          "fire": 10111,
+          "smoke": 8056,
+          "other": 0
+        },
+        "scene_labels": {
+          "fire_and_smoke": 3177,
+          "fire_only": 943,
+          "neither": 6900,
+          "smoke_only": 4043
+        },
+        "excluded": 220,
+        "usable_images": 14843,
+        "usable_positive": 7977,
+        "usable_negative": 6866,
+        "distinct_sizes": 2427,
+        "most_common_sizes": [
+          {
+            "width": 1280,
+            "height": 720,
+            "count": 6589
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "count": 2808
+          },
+          {
+            "width": 480,
+            "height": 360,
+            "count": 593
+          },
+          {
+            "width": 640,
+            "height": 352,
+            "count": 532
+          },
+          {
+            "width": 540,
+            "height": 360,
+            "count": 183
+          }
+        ]
+      },
+      "val": {
+        "images": 3200,
+        "label_files": 3200,
+        "status_counts": {
+          "empty_label": 1468,
+          "invalid_annotations": 38,
+          "ok": 1694
+        },
+        "missing_label": 0,
+        "empty_label": 1468,
+        "unreadable_image": 0,
+        "invalid_annotations": 38,
+        "objects_by_class": {
+          "fire": 2337,
+          "smoke": 1752,
+          "other": 0
+        },
+        "scene_labels": {
+          "fire_and_smoke": 709,
+          "fire_only": 173,
+          "neither": 1474,
+          "smoke_only": 844
+        },
+        "excluded": 38,
+        "usable_images": 3162,
+        "usable_positive": 1694,
+        "usable_negative": 1468,
+        "distinct_sizes": 634,
+        "most_common_sizes": [
+          {
+            "width": 1280,
+            "height": 720,
+            "count": 1216
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "count": 799
+          },
+          {
+            "width": 480,
+            "height": 360,
+            "count": 102
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "count": 78
+          },
+          {
+            "width": 640,
+            "height": 352,
+            "count": 61
+          }
+        ]
+      }
+    },
+    "total_images": 21527,
+    "total_usable_images": 21233,
+    "total_excluded_images": 294
+  },
+  "problem_count": 294,
+  "problem_examples": [
+    {
+      "image": "images/train/AoF04664.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF04723.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF04798.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF04869.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 5: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF04871.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 4: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF04873.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 4: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF04875.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF05311.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF05352.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF05411.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF05412.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF05413.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF05470.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: non-positive width/height"
+      ]
+    },
+    {
+      "image": "images/train/AoF05874.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/AoF06155.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: non-positive width/height"
+      ]
+    },
+    {
+      "image": "images/train/AoF06348.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: non-positive width/height"
+      ]
+    },
+    {
+      "image": "images/train/WEB04008.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: box extends outside the image",
+        "line 3: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04012.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04112.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04185.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 3: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04188.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04193.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04195.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 1: box extends outside the image"
+      ]
+    },
+    {
+      "image": "images/train/WEB04243.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 5: non-positive width/height"
+      ]
+    },
+    {
+      "image": "images/train/WEB04420.jpg",
+      "status": "invalid_annotations",
+      "errors": [
+        "line 2: box extends outside the image"
+      ]
+    }
+  ]
+}

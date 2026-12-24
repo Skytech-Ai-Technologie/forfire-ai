@@ -1,0 +1,19 @@
+# Batched evaluation protocol: used ONLY for ablation comparisons, where every
+# model is evaluated the same way (batch_size images per generate call).
+# Batched greedy decoding can flip near-tied answers relative to one-at-a-time
+# decoding, so results from this protocol are never mixed with the headline
+# one-image-at-a-time protocol (configs/evaluation.yaml).
+evaluation:
+  split: test
+  max_new_tokens: 512
+  max_prompt_tokens: 2048
+  batch_size: 8
+  bootstrap_resamples: 1000
+  seed: 3407
+  warmup_images: 3
+  leak_free_list: outputs/reports/leak_free_test_images.json
+  leak_free_threshold: 1
+
+paths:
+  predictions: outputs/predictions
+  metrics: outputs/metrics

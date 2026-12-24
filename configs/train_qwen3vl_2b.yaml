@@ -1,0 +1,42 @@
+model:
+  name: unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit
+  # One 1280x720 image is about 880 visual tokens under this model's processor,
+  # so the sequence length must cover image + prompt + answer (see preflight).
+  max_seq_length: 2048
+  load_in_4bit: true
+  dtype: null                      # null = let Unsloth pick (bf16 when supported)
+  random_state: 3407
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.0
+  # Experiment A: adapt the language side only, vision tower frozen.
+  finetune_vision_layers: false
+  finetune_language_layers: true
+  finetune_attention_modules: true
+  finetune_mlp_modules: true
+
+training:
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 0.0002
+  num_train_epochs: 1
+  warmup_ratio: 0.03
+  logging_steps: 5
+  seed: 3407
+  dataloader_num_workers: 0
+  optim: adamw_8bit
+  save_strategy: steps
+  save_steps: 400
+  # Collator image policy. Unsloth's default "min" shrinks images to a 512-pixel
+  # budget (about 144 visual tokens for a 720p frame); "max" keeps native resolution
+  # through the model's own processor (about 880 visual tokens for a 720p frame).
+  image_resize: max
+
+pilot:
+  max_steps: 20
+  subset_size: 200
+
+preflight:
+  token_sample_size: 300

@@ -1,0 +1,175 @@
+{
+  "name": "external",
+  "n": 100,
+  "adapter": "outputs/adapters/full_e1_visionlora",
+  "images": "data\\external\\images",
+  "scene_classification": {
+    "n": 100,
+    "labels": [
+      "fire_only",
+      "smoke_only",
+      "fire_and_smoke",
+      "neither"
+    ],
+    "confusion_matrix_rows_truth_cols_pred": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        49,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "fire_only",
+      "smoke_only",
+      "fire_and_smoke",
+      "neither",
+      "invalid"
+    ],
+    "accuracy": 0.99,
+    "per_class": {
+      "fire_only": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "smoke_only": {
+        "support": 50,
+        "precision": 1.0,
+        "recall": 0.98,
+        "f1": 0.98989898989899
+      },
+      "fire_and_smoke": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "neither": {
+        "support": 50,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "macro_f1": 0.4974747474747475,
+    "invalid_predictions": 1,
+    "labels_present": [
+      "smoke_only",
+      "neither"
+    ],
+    "macro_f1_present_labels": 0.994949494949495
+  },
+  "label_counts": {
+    "fire_only": 0,
+    "smoke_only": 50,
+    "fire_and_smoke": 0,
+    "neither": 50
+  },
+  "closest_dhash_to_dfire": 6,
+  "scene_confidence_intervals_95": {
+    "accuracy": {
+      "low": 0.97,
+      "high": 1.0
+    },
+    "macro_f1": {
+      "low": 0.4917582417582418,
+      "high": 0.5
+    },
+    "recall_fire_only": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "recall_smoke_only": {
+      "low": 0.9361702127659575,
+      "high": 1.0
+    },
+    "recall_fire_and_smoke": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "recall_neither": {
+      "low": 1.0,
+      "high": 1.0
+    },
+    "resamples": 1000,
+    "seed": 3407
+  },
+  "schema_valid_rate": 0.99,
+  "fire_flag": {
+    "tp": 0,
+    "fp": 0,
+    "tn": 100,
+    "fn": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "specificity": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 0.0
+  },
+  "fire_flag_confidence_intervals_95": {
+    "recall": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "false_positive_rate": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "resamples": 1000,
+    "seed": 3407
+  },
+  "smoke_flag": {
+    "tp": 49,
+    "fp": 0,
+    "tn": 50,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.98,
+    "specificity": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 0.98989898989899
+  },
+  "smoke_flag_confidence_intervals_95": {
+    "recall": {
+      "low": 0.9361702127659575,
+      "high": 1.0
+    },
+    "false_positive_rate": {
+      "low": 0.0,
+      "high": 0.0
+    },
+    "resamples": 1000,
+    "seed": 3407
+  }
+}

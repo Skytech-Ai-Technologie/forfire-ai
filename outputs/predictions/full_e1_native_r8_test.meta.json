@@ -1,0 +1,37 @@
+{
+  "adapter": "outputs/adapters/full_e1_native_r8",
+  "model": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+  "load_and_warmup_seconds": 32.8,
+  "gpu_memory": {
+    "peak_allocated_gb": 2.842,
+    "peak_reserved_gb": 5.021
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Windows 11",
+    "executable": "python.exe",
+    "packages": {
+      "unsloth": "2026.12.7",
+      "unsloth_zoo": "2026.12.6",
+      "torch": "2.13.0+cu130",
+      "transformers": "5.5.4",
+      "trl": "0.23.1",
+      "peft": "0.18.1",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0",
+      "datasets": "4.8.4",
+      "PIL": "13.0.0"
+    },
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "total_vram_gb": 8.55,
+      "free_vram_gb_before_load": 2.27
+    },
+    "bf16_supported": true,
+    "disk_free_gb_working_drive": 69.31
+  },
+  "batch_size": 1,
+  "protocol": "one image at a time"
+}

@@ -1,0 +1,56 @@
+{
+  "adapter": "outputs/adapters/full_e1_native_r8",
+  "reference_set": "full_e1_native_r8_b8",
+  "split": "test",
+  "batch_size": 8,
+  "sample": {
+    "fire_only": 75,
+    "smoke_only": 75,
+    "fire_and_smoke": 75,
+    "neither": 75
+  },
+  "repeat_one_at_a_time_vs_saved": {
+    "images": 300,
+    "identical_text_rate": {
+      "rate": 0.37333333333333335,
+      "ci95_low": 0.32,
+      "ci95_high": 0.43
+    },
+    "same_scene_and_flags_rate": {
+      "rate": 0.9433333333333334,
+      "ci95_low": 0.9133333333333333,
+      "ci95_high": 0.9666666666666667
+    },
+    "same_object_count_rate": 0.9566666666666667,
+    "box_iou_vs_saved": {
+      "median": 0.9496100779844023,
+      "p05": 0.4999999999999955,
+      "boxes": 447
+    },
+    "label_changes": {
+      "fire_and_smoke -> fire_only": 1,
+      "fire_only -> fire_and_smoke": 1
+    }
+  },
+  "batched_vs_saved": {
+    "images": 300,
+    "identical_text_rate": {
+      "rate": 0.8133333333333334,
+      "ci95_low": 0.7666666666666667,
+      "ci95_high": 0.8566666666666667
+    },
+    "same_scene_and_flags_rate": {
+      "rate": 0.96,
+      "ci95_low": 0.9366666666666666,
+      "ci95_high": 0.98
+    },
+    "same_object_count_rate": 0.9833333333333333,
+    "box_iou_vs_saved": {
+      "median": 0.9999999999999996,
+      "p05": 0.694824509220701,
+      "boxes": 459
+    },
+    "label_changes": {}
+  },
+  "note": "batch agreement sets the noise floor for comparisons made with the batched protocol"
+}

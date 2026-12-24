@@ -1,0 +1,132 @@
+{
+  "reference": "full_e1_visionlora_b8",
+  "seeds": [
+    {
+      "seed": 3407,
+      "adapter": "full_e1_visionlora",
+      "metric_name": "full_e1_visionlora_b8",
+      "accuracy": 0.9332268370607029,
+      "accuracy_ci": [
+        0.9242731629392972,
+        0.9412140575079873
+      ],
+      "macro_f1": 0.8818449200039473,
+      "macro_f1_ci": [
+        0.8622333232208554,
+        0.8992169992455065
+      ],
+      "fire_only_recall": 0.6319444444444444,
+      "schema_valid_rate": 0.987220447284345,
+      "leak_free_accuracy": 0.9248014946286782,
+      "leak_free_macro_f1": 0.8529628345067001
+    },
+    {
+      "seed": 1234,
+      "adapter": "full_e1_visionlora_seed2",
+      "metric_name": "full_e1_visionlora_seed2_b8",
+      "accuracy": 0.9325878594249202,
+      "accuracy_ci": [
+        0.9236421725239616,
+        0.9412140575079873
+      ],
+      "macro_f1": 0.8849690072211404,
+      "macro_f1_ci": [
+        0.8668966623008885,
+        0.9022478927138969
+      ],
+      "fire_only_recall": 0.6180555555555556,
+      "schema_valid_rate": 0.9853035143769968,
+      "leak_free_accuracy": 0.9210649229332087,
+      "leak_free_macro_f1": 0.8428415450160146
+    },
+    {
+      "seed": 2025,
+      "adapter": "full_e1_visionlora_seed3",
+      "metric_name": "full_e1_visionlora_seed3_b8",
+      "accuracy": 0.9140575079872204,
+      "accuracy_ci": [
+        0.9041533546325878,
+        0.923961661341853
+      ],
+      "macro_f1": 0.8570969448785143,
+      "macro_f1_ci": [
+        0.8367234581942747,
+        0.8762533239411621
+      ],
+      "fire_only_recall": 0.5347222222222222,
+      "schema_valid_rate": 0.9763578274760384,
+      "leak_free_accuracy": 0.9042503503035965,
+      "leak_free_macro_f1": 0.8196565419687459
+    }
+  ],
+  "summary": {
+    "n_seeds": 3,
+    "accuracy_mean": 0.9266240681576144,
+    "accuracy_sd": 0.010887648919388366,
+    "accuracy_min": 0.9140575079872204,
+    "accuracy_max": 0.9332268370607029,
+    "macro_f1_mean": 0.8746369573678673,
+    "macro_f1_sd": 0.01527020002587237,
+    "leak_free_accuracy_mean": 0.9167055892884944,
+    "leak_free_accuracy_sd": 0.01094715605246579
+  },
+  "comparisons_vs_reference": {
+    "full_e1_visionlora_seed2_b8": {
+      "all": {
+        "n": 3130,
+        "accuracy_a": 0.9325878594249202,
+        "accuracy_b": 0.9332268370607029,
+        "accuracy_difference": -0.0006389776357826893,
+        "ci95_low": -0.007667731629393049,
+        "ci95_high": 0.006709265175718795,
+        "ci_excludes_zero": false,
+        "macro_f1_difference": 0.003124087217193039,
+        "mcnemar_exact_p": 0.9312017456335958,
+        "correct_a_only": 66,
+        "correct_b_only": 68
+      },
+      "leak_free": {
+        "n": 2141,
+        "accuracy_a": 0.9210649229332087,
+        "accuracy_b": 0.9248014946286782,
+        "accuracy_difference": -0.0037365716954694816,
+        "ci95_low": -0.012143858010275621,
+        "ci95_high": 0.005137786081270357,
+        "ci_excludes_zero": false,
+        "macro_f1_difference": -0.010121289490685248,
+        "mcnemar_exact_p": 0.4751520499865724,
+        "correct_a_only": 44,
+        "correct_b_only": 52
+      }
+    },
+    "full_e1_visionlora_seed3_b8": {
+      "all": {
+        "n": 3130,
+        "accuracy_a": 0.9140575079872204,
+        "accuracy_b": 0.9332268370607029,
+        "accuracy_difference": -0.019169329073482455,
+        "ci95_low": -0.02715654952076685,
+        "ci95_high": -0.010862619808306717,
+        "ci_excludes_zero": true,
+        "macro_f1_difference": -0.02474797512543303,
+        "mcnemar_exact_p": 3.7021938082517914e-06,
+        "correct_a_only": 53,
+        "correct_b_only": 113
+      },
+      "leak_free": {
+        "n": 2141,
+        "accuracy_a": 0.9042503503035965,
+        "accuracy_b": 0.9248014946286782,
+        "accuracy_difference": -0.02055114432508176,
+        "ci95_low": -0.030359645025688886,
+        "ci95_high": -0.010275572162540932,
+        "ci_excludes_zero": true,
+        "macro_f1_difference": -0.03330629253795403,
+        "mcnemar_exact_p": 3.9105416501893486e-05,
+        "correct_a_only": 34,
+        "correct_b_only": 78
+      }
+    }
+  },
+  "note": "repeat seeds vary only the random seed; all other settings are those of full_e1_visionlora"
+}

@@ -1,0 +1,17 @@
+{
+  "seed": 3407,
+  "predictions_used": "outputs\\predictions\\full_e1_visionlora_b8_test.jsonl",
+  "random_sample": 60,
+  "error_sample": 40,
+  "error_pool": 169,
+  "total": 100,
+  "csv": "outputs\\audit\\audit_template.csv",
+  "sheets": [
+    "sheet_01.png",
+    "sheet_02.png",
+    "sheet_03.png",
+    "sheet_04.png",
+    "sheet_05.png"
+  ],
+  "note": "fill audit_verdict (correct / annotation_error / model_error) and audit_notes in the CSV; boxes drawn are the ground-truth annotation boxes (orange fire, blue smoke)"
+}

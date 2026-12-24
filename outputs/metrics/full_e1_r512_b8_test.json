@@ -1,0 +1,718 @@
+{
+  "all": {
+    "n": 3130,
+    "image_root": "dfire",
+    "scene_classification": {
+      "n": 3130,
+      "labels": [
+        "fire_only",
+        "smoke_only",
+        "fire_and_smoke",
+        "neither"
+      ],
+      "confusion_matrix_rows_truth_cols_pred": [
+        [
+          54,
+          4,
+          60,
+          18,
+          8
+        ],
+        [
+          0,
+          769,
+          39,
+          111,
+          24
+        ],
+        [
+          38,
+          14,
+          475,
+          0,
+          55
+        ],
+        [
+          2,
+          39,
+          0,
+          1419,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "fire_only",
+        "smoke_only",
+        "fire_and_smoke",
+        "neither",
+        "invalid"
+      ],
+      "accuracy": 0.8680511182108627,
+      "per_class": {
+        "fire_only": {
+          "support": 144,
+          "precision": 0.574468085106383,
+          "recall": 0.375,
+          "f1": 0.453781512605042
+        },
+        "smoke_only": {
+          "support": 943,
+          "precision": 0.9309927360774818,
+          "recall": 0.8154825026511134,
+          "f1": 0.8694177501413227
+        },
+        "fire_and_smoke": {
+          "support": 582,
+          "precision": 0.8275261324041812,
+          "recall": 0.8161512027491409,
+          "f1": 0.8217993079584776
+        },
+        "neither": {
+          "support": 1461,
+          "precision": 0.9166666666666666,
+          "recall": 0.971252566735113,
+          "f1": 0.9431704885343968
+        }
+      },
+      "macro_f1": 0.7720422648098098,
+      "invalid_predictions": 88
+    },
+    "scene_confidence_intervals_95": {
+      "accuracy": {
+        "low": 0.8562300319488818,
+        "high": 0.8798722044728434
+      },
+      "macro_f1": {
+        "low": 0.7478711976614222,
+        "high": 0.7939011823755846
+      },
+      "recall_fire_only": {
+        "low": 0.2965453384418901,
+        "high": 0.45327011118378024
+      },
+      "recall_smoke_only": {
+        "low": 0.7879368975102017,
+        "high": 0.8393097023245595
+      },
+      "recall_fire_and_smoke": {
+        "low": 0.7848444269689596,
+        "high": 0.8469927647239047
+      },
+      "recall_neither": {
+        "low": 0.9621691856461099,
+        "high": 0.979571576175411
+      },
+      "resamples": 1000,
+      "seed": 3407
+    },
+    "fire_flag": {
+      "tp": 627,
+      "fp": 41,
+      "tn": 2363,
+      "fn": 99,
+      "precision": 0.938622754491018,
+      "recall": 0.8636363636363636,
+      "specificity": 0.9829450915141431,
+      "false_positive_rate": 0.01705490848585689,
+      "f1": 0.8995695839311335
+    },
+    "fire_flag_confidence_intervals_95": {
+      "recall": {
+        "low": 0.8374294235629652,
+        "high": 0.8885756415166602
+      },
+      "false_positive_rate": {
+        "low": 0.012381112144846213,
+        "high": 0.022342208528101915
+      },
+      "resamples": 1000,
+      "seed": 3407
+    },
+    "smoke_flag": {
+      "tp": 1297,
+      "fp": 103,
+      "tn": 1502,
+      "fn": 228,
+      "precision": 0.9264285714285714,
+      "recall": 0.8504918032786886,
+      "specificity": 0.9358255451713395,
+      "false_positive_rate": 0.06417445482866047,
+      "f1": 0.8868376068376068
+    },
+    "smoke_flag_confidence_intervals_95": {
+      "recall": {
+        "low": 0.832350820543744,
+        "high": 0.8685280646433128
+      },
+      "false_positive_rate": {
+        "low": 0.05243582298930081,
+        "high": 0.07630720717942394
+      },
+      "resamples": 1000,
+      "seed": 3407
+    },
+    "localization": {
+      "0.3": {
+        "all": {
+          "precision": 0.7556675062972292,
+          "recall": 0.5879059350503919,
+          "f1": 0.6613131790269248,
+          "tp": 2100,
+          "fp": 679,
+          "fn": 1472,
+          "mean_iou_of_matched": null
+        },
+        "fire": {
+          "precision": 0.6555308092056422,
+          "recall": 0.47989130434782606,
+          "f1": 0.5541261374333228,
+          "tp": 883,
+          "fp": 464,
+          "fn": 957,
+          "mean_iou_of_matched": 0.5775917426997853
+        },
+        "smoke": {
+          "precision": 0.8498603351955307,
+          "recall": 0.7026558891454965,
+          "f1": 0.7692793931731984,
+          "tp": 1217,
+          "fp": 215,
+          "fn": 515,
+          "mean_iou_of_matched": 0.6748398238012953
+        }
+      },
+      "0.5": {
+        "all": {
+          "precision": 0.586541921554516,
+          "recall": 0.4563269876819709,
+          "f1": 0.5133049913399464,
+          "tp": 1630,
+          "fp": 1149,
+          "fn": 1942,
+          "mean_iou_of_matched": null
+        },
+        "fire": {
+          "precision": 0.45879732739420936,
+          "recall": 0.3358695652173913,
+          "f1": 0.38782554126137436,
+          "tp": 618,
+          "fp": 729,
+          "fn": 1222,
+          "mean_iou_of_matched": 0.6515588780375496
+        },
+        "smoke": {
+          "precision": 0.7067039106145251,
+          "recall": 0.5842956120092379,
+          "f1": 0.6396965865992414,
+          "tp": 1012,
+          "fp": 420,
+          "fn": 720,
+          "mean_iou_of_matched": 0.7286196563359338
+        }
+      },
+      "0.75": {
+        "all": {
+          "precision": 0.20079165167326377,
+          "recall": 0.15621500559910415,
+          "f1": 0.1757203589985829,
+          "tp": 558,
+          "fp": 2221,
+          "fn": 3014,
+          "mean_iou_of_matched": null
+        },
+        "fire": {
+          "precision": 0.08166295471417966,
+          "recall": 0.059782608695652176,
+          "f1": 0.06903043614684656,
+          "tp": 110,
+          "fp": 1237,
+          "fn": 1730,
+          "mean_iou_of_matched": 0.8095726830555107
+        },
+        "smoke": {
+          "precision": 0.3128491620111732,
+          "recall": 0.2586605080831409,
+          "f1": 0.2831858407079646,
+          "tp": 448,
+          "fp": 984,
+          "fn": 1284,
+          "mean_iou_of_matched": 0.8426617988418529
+        }
+      }
+    },
+    "localization_note": "one-to-one greedy matching by class and IoU; predicted boxes carry no confidence score, so no AP/mAP is reported",
+    "structured_output": {
+      "n": 3130,
+      "json_parse_rate": 0.9936102236421726,
+      "schema_valid_rate": 0.9718849840255591,
+      "unparseable_outputs": 20,
+      "invalid_schema_outputs": 68,
+      "missing_fields": {},
+      "objects_with_invalid_class": 0,
+      "boxes_out_of_range": 0,
+      "hallucination_definition": "objects predicted where the ground truth has none for that class",
+      "images_with_hallucinated_class": 148,
+      "hallucinated_objects": 163,
+      "error_examples": [
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[3] box extends outside the image"
+        ],
+        [
+          "objects[2] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[0] box extends outside the image"
+        ],
+        [
+          "objects[0] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image",
+          "objects[2] box extends outside the image"
+        ],
+        [
+          "objects[2] box extends outside the image"
+        ]
+      ]
+    },
+    "efficiency": {
+      "images": 3130,
+      "protocol": "8 images per generate call",
+      "latency_images_measured": 0,
+      "latency_images_excluded_as_interrupted": 0,
+      "latency_seconds": {
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "max": null
+      },
+      "latency_includes": "image file read, image preprocessing and full generation for one image",
+      "new_tokens": {
+        "mean": 114.0,
+        "max": 512
+      },
+      "generation_tokens_per_second": {
+        "median": null,
+        "p5": null
+      },
+      "images_hitting_token_cap": 112,
+      "adapter_size_mb": 34.93,
+      "gpu_memory": {
+        "peak_allocated_gb": 5.779,
+        "peak_reserved_gb": 6.161
+      },
+      "environment": {
+        "python": "3.13.18",
+        "platform": "Windows 11",
+        "executable": "python.exe",
+        "packages": {
+          "unsloth": "2026.12.7",
+          "unsloth_zoo": "2026.12.6",
+          "torch": "2.13.0+cu130",
+          "transformers": "5.5.4",
+          "trl": "0.23.1",
+          "peft": "0.18.1",
+          "bitsandbytes": "0.50.2",
+          "accelerate": "1.14.0",
+          "datasets": "4.8.4",
+          "PIL": "13.0.0"
+        },
+        "torch_cuda": "13.0",
+        "cuda_available": true,
+        "gpu": {
+          "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+          "total_vram_gb": 8.55,
+          "free_vram_gb_before_load": 1.13
+        },
+        "bf16_supported": true,
+        "disk_free_gb_working_drive": 62.72
+      }
+    }
+  },
+  "leak_free": {
+    "n": 2141,
+    "image_root": "dfire",
+    "scene_classification": {
+      "n": 2141,
+      "labels": [
+        "fire_only",
+        "smoke_only",
+        "fire_and_smoke",
+        "neither"
+      ],
+      "confusion_matrix_rows_truth_cols_pred": [
+        [
+          28,
+          4,
+          40,
+          5,
+          7
+        ],
+        [
+          0,
+          592,
+          36,
+          41,
+          21
+        ],
+        [
+          19,
+          10,
+          443,
+          0,
+          51
+        ],
+        [
+          0,
+          12,
+          0,
+          831,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "fire_only",
+        "smoke_only",
+        "fire_and_smoke",
+        "neither",
+        "invalid"
+      ],
+      "accuracy": 0.8846333489023821,
+      "per_class": {
+        "fire_only": {
+          "support": 84,
+          "precision": 0.5957446808510638,
+          "recall": 0.3333333333333333,
+          "f1": 0.42748091603053434
+        },
+        "smoke_only": {
+          "support": 690,
+          "precision": 0.9579288025889967,
+          "recall": 0.8579710144927536,
+          "f1": 0.9051987767584098
+        },
+        "fire_and_smoke": {
+          "support": 523,
+          "precision": 0.8535645472061657,
+          "recall": 0.847036328871893,
+          "f1": 0.8502879078694817
+        },
+        "neither": {
+          "support": 844,
+          "precision": 0.9475484606613455,
+          "recall": 0.9845971563981043,
+          "f1": 0.9657176060429983
+        }
+      },
+      "macro_f1": 0.787171301675356,
+      "invalid_predictions": 80
+    },
+    "scene_confidence_intervals_95": {
+      "accuracy": {
+        "low": 0.8696870621205044,
+        "high": 0.8972559551611397
+      },
+      "macro_f1": {
+        "low": 0.757522495556571,
+        "high": 0.8140515299991863
+      },
+      "recall_fire_only": {
+        "low": 0.23747647849462364,
+        "high": 0.430441148686945
+      },
+      "recall_smoke_only": {
+        "low": 0.8314755340219527,
+        "high": 0.8821946892452733
+      },
+      "recall_fire_and_smoke": {
+        "low": 0.8140890087496563,
+        "high": 0.8763710539934448
+      },
+      "recall_neither": {
+        "low": 0.9757743269474217,
+        "high": 0.9920637167664348
+      },
+      "resamples": 1000,
+      "seed": 3407
+    },
+    "fire_flag": {
+      "tp": 530,
+      "fp": 36,
+      "tn": 1498,
+      "fn": 77,
+      "precision": 0.9363957597173145,
+      "recall": 0.8731466227347611,
+      "specificity": 0.9765319426336375,
+      "false_positive_rate": 0.023468057366362483,
+      "f1": 0.9036658141517476
+    },
+    "fire_flag_confidence_intervals_95": {
+      "recall": {
+        "low": 0.8454699377644052,
+        "high": 0.8985376973830528
+      },
+      "false_positive_rate": {
+        "low": 0.016149610151085216,
+        "high": 0.03143469965264809
+      },
+      "resamples": 1000,
+      "seed": 3407
+    },
+    "smoke_flag": {
+      "tp": 1081,
+      "fp": 56,
+      "tn": 872,
+      "fn": 132,
+      "precision": 0.9507475813544415,
+      "recall": 0.8911788953009069,
+      "specificity": 0.9396551724137931,
+      "false_positive_rate": 0.06034482758620685,
+      "f1": 0.9199999999999999
+    },
+    "smoke_flag_confidence_intervals_95": {
+      "recall": {
+        "low": 0.8730155392686932,
+        "high": 0.9071142995379772
+      },
+      "false_positive_rate": {
+        "low": 0.04618353920515571,
+        "high": 0.07668069802489215
+      },
+      "resamples": 1000,
+      "seed": 3407
+    },
+    "localization": {
+      "0.3": {
+        "all": {
+          "precision": 0.7562604340567612,
+          "recall": 0.5879299156391953,
+          "f1": 0.6615553121577218,
+          "tp": 1812,
+          "fp": 584,
+          "fn": 1270,
+          "mean_iou_of_matched": null
+        },
+        "fire": {
+          "precision": 0.640650406504065,
+          "recall": 0.4676557863501484,
+          "f1": 0.5406518010291596,
+          "tp": 788,
+          "fp": 442,
+          "fn": 897,
+          "mean_iou_of_matched": 0.5737062462564734
+        },
+        "smoke": {
+          "precision": 0.8782161234991424,
+          "recall": 0.7329992841803865,
+          "f1": 0.7990635973468591,
+          "tp": 1024,
+          "fp": 142,
+          "fn": 373,
+          "mean_iou_of_matched": 0.6867428776932203
+        }
+      },
+      "0.5": {
+        "all": {
+          "precision": 0.5859766277128547,
+          "recall": 0.4555483452303699,
+          "f1": 0.5125958378970428,
+          "tp": 1404,
+          "fp": 992,
+          "fn": 1678,
+          "mean_iou_of_matched": null
+        },
+        "fire": {
+          "precision": 0.44308943089430897,
+          "recall": 0.32344213649851633,
+          "f1": 0.3739279588336193,
+          "tp": 545,
+          "fp": 685,
+          "fn": 1140,
+          "mean_iou_of_matched": 0.6495649483539067
+        },
+        "smoke": {
+          "precision": 0.7367066895368782,
+          "recall": 0.6148890479599141,
+          "f1": 0.6703082325399923,
+          "tp": 859,
+          "fp": 307,
+          "fn": 538,
+          "mean_iou_of_matched": 0.73989450170919
+        }
+      },
+      "0.75": {
+        "all": {
+          "precision": 0.2149415692821369,
+          "recall": 0.16709928617780662,
+          "f1": 0.18802482657904346,
+          "tp": 515,
+          "fp": 1881,
+          "fn": 2567,
+          "mean_iou_of_matched": null
+        },
+        "fire": {
+          "precision": 0.07967479674796749,
+          "recall": 0.058160237388724036,
+          "f1": 0.0672384219554031,
+          "tp": 98,
+          "fp": 1132,
+          "fn": 1587,
+          "mean_iou_of_matched": 0.8074841851439465
+        },
+        "smoke": {
+          "precision": 0.35763293310463123,
+          "recall": 0.2984967788117394,
+          "f1": 0.3253999219664455,
+          "tp": 417,
+          "fp": 749,
+          "fn": 980,
+          "mean_iou_of_matched": 0.8447093335602246
+        }
+      }
+    },
+    "localization_note": "one-to-one greedy matching by class and IoU; predicted boxes carry no confidence score, so no AP/mAP is reported",
+    "structured_output": {
+      "n": 2141,
+      "json_parse_rate": 0.9920597851471276,
+      "schema_valid_rate": 0.962634283045306,
+      "unparseable_outputs": 17,
+      "invalid_schema_outputs": 63,
+      "missing_fields": {},
+      "objects_with_invalid_class": 0,
+      "boxes_out_of_range": 0,
+      "hallucination_definition": "objects predicted where the ground truth has none for that class",
+      "images_with_hallucinated_class": 95,
+      "hallucinated_objects": 109,
+      "error_examples": [
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[3] box extends outside the image"
+        ],
+        [
+          "objects[2] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[0] box extends outside the image"
+        ],
+        [
+          "objects[0] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image"
+        ],
+        [
+          "objects[1] box extends outside the image",
+          "objects[2] box extends outside the image"
+        ],
+        [
+          "output is not JSON"
+        ]
+      ]
+    },
+    "efficiency": {
+      "images": 2141,
+      "protocol": "8 images per generate call",
+      "latency_images_measured": 0,
+      "latency_images_excluded_as_interrupted": 0,
+      "latency_seconds": {
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "max": null
+      },
+      "latency_includes": "image file read, image preprocessing and full generation for one image",
+      "new_tokens": {
+        "mean": 137.9,
+        "max": 512
+      },
+      "generation_tokens_per_second": {
+        "median": null,
+        "p5": null
+      },
+      "images_hitting_token_cap": 110,
+      "adapter_size_mb": 34.93,
+      "gpu_memory": {
+        "peak_allocated_gb": 5.779,
+        "peak_reserved_gb": 6.161
+      },
+      "environment": {
+        "python": "3.13.18",
+        "platform": "Windows 11",
+        "executable": "python.exe",
+        "packages": {
+          "unsloth": "2026.12.7",
+          "unsloth_zoo": "2026.12.6",
+          "torch": "2.13.0+cu130",
+          "transformers": "5.5.4",
+          "trl": "0.23.1",
+          "peft": "0.18.1",
+          "bitsandbytes": "0.50.2",
+          "accelerate": "1.14.0",
+          "datasets": "4.8.4",
+          "PIL": "13.0.0"
+        },
+        "torch_cuda": "13.0",
+        "cuda_available": true,
+        "gpu": {
+          "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+          "total_vram_gb": 8.55,
+          "free_vram_gb_before_load": 1.13
+        },
+        "bf16_supported": true,
+        "disk_free_gb_working_drive": 62.72
+      }
+    },
+    "definition": "test images with no train/validation image within dHash distance <= 1",
+    "excluded_from_all": 989
+  },
+  "name": "full_e1_r512_b8",
+  "split": "test",
+  "adapter": "outputs/adapters/full_e1_r512",
+  "records_total": 3228,
+  "records_excluded_too_long": 98,
+  "config": {
+    "split": "test",
+    "max_new_tokens": 512,
+    "max_prompt_tokens": 2048,
+    "batch_size": 8,
+    "bootstrap_resamples": 1000,
+    "seed": 3407,
+    "warmup_images": 3,
+    "leak_free_list": "outputs/reports/leak_free_test_images.json",
+    "leak_free_threshold": 1
+  }
+}

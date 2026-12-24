@@ -1,0 +1,71 @@
+{
+  "adapter": "outputs/adapters/full_e1_visionlora",
+  "protocol": "one image at a time, greedy decoding, max_new_tokens 512",
+  "images": 40,
+  "seed": 3407,
+  "warmup_images": 3,
+  "latency_seconds": {
+    "mean": 6.993,
+    "median": 5.868,
+    "p95": 18.743,
+    "max": 32.918
+  },
+  "new_tokens": {
+    "median": 68.5,
+    "mean": 71.6,
+    "max": 318
+  },
+  "generation_tokens_per_second": {
+    "median": 10.32
+  },
+  "schema_valid_rate": 1.0,
+  "scene_accuracy_on_sample": 0.95,
+  "adapter_size_mb": 47.54,
+  "gpu_memory": {
+    "peak_allocated_gb": 2.817,
+    "peak_reserved_gb": 5.094
+  },
+  "seconds_per_image": [
+    3.876,
+    7.227,
+    6.605,
+    18.743,
+    7.115,
+    7.289,
+    2.773,
+    3.194,
+    9.54,
+    2.787,
+    17.514,
+    3.031,
+    8.02,
+    32.918,
+    6.403,
+    2.544,
+    2.451,
+    6.826,
+    2.558,
+    2.542,
+    6.67,
+    9.948,
+    12.883,
+    5.793,
+    2.312,
+    5.943,
+    2.297,
+    2.335,
+    6.31,
+    9.923,
+    2.507,
+    2.537,
+    2.414,
+    10.424,
+    2.673,
+    2.545,
+    26.122,
+    2.53,
+    6.43,
+    3.155
+  ],
+  "note": "Small fixed sample for latency only; not a replacement for the full test-set metrics."
+}

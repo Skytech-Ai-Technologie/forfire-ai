@@ -1,0 +1,244 @@
+{
+  "prompt": "Inspect this image for visible fire and smoke. Return only a JSON object with exactly these keys: \"fire_detected\" (boolean), \"smoke_detected\" (boolean), \"objects\" (array of {\"class\": \"fire\" or \"smoke\", \"bbox_xywh_normalized\": [x_center, y_center, width, height] with values from 0 to 1}), and \"scene_label\" (one of \"fire_only\", \"smoke_only\", \"fire_and_smoke\", \"neither\"). If no fire or smoke is visible, use an empty \"objects\" array. Output no other text.",
+  "split_source": "directories",
+  "class_mapping": {
+    "fire": 1,
+    "smoke": 0
+  },
+  "excluded": {
+    "invalid_annotations": 294
+  },
+  "boxes_clipped_to_edge": 46,
+  "splits": {
+    "train": {
+      "records": 13926,
+      "invalid_records": 0,
+      "scene_labels": {
+        "fire_and_smoke": 2909,
+        "fire_only": 761,
+        "neither": 6458,
+        "smoke_only": 3798
+      },
+      "objects_by_class": {
+        "fire": 9125,
+        "smoke": 7546
+      },
+      "max_objects_per_image": 22,
+      "mean_objects_per_image": 1.2,
+      "answer_chars_max": 1777,
+      "answer_chars_mean": 182.6
+    },
+    "val": {
+      "records": 3053,
+      "invalid_records": 0,
+      "scene_labels": {
+        "fire_and_smoke": 663,
+        "fire_only": 173,
+        "neither": 1375,
+        "smoke_only": 842
+      },
+      "objects_by_class": {
+        "fire": 2037,
+        "smoke": 1698
+      },
+      "max_objects_per_image": 14,
+      "mean_objects_per_image": 1.22,
+      "answer_chars_max": 1169,
+      "answer_chars_mean": 184.7
+    },
+    "test": {
+      "records": 4254,
+      "invalid_records": 0,
+      "scene_labels": {
+        "fire_and_smoke": 859,
+        "fire_only": 216,
+        "neither": 2005,
+        "smoke_only": 1174
+      },
+      "objects_by_class": {
+        "fire": 2759,
+        "smoke": 2255
+      },
+      "max_objects_per_image": 23,
+      "mean_objects_per_image": 1.18,
+      "answer_chars_max": 1861,
+      "answer_chars_mean": 181.2
+    }
+  },
+  "dataset_summary": {
+    "splits": {
+      "test": {
+        "images": 4306,
+        "label_files": 4306,
+        "status_counts": {
+          "empty_label": 2005,
+          "invalid_annotations": 52,
+          "ok": 2249
+        },
+        "missing_label": 0,
+        "empty_label": 2005,
+        "unreadable_image": 0,
+        "invalid_annotations": 52,
+        "objects_by_class": {
+          "fire": 2858,
+          "smoke": 2279,
+          "other": 0
+        },
+        "scene_labels": {
+          "fire_and_smoke": 878,
+          "fire_only": 232,
+          "neither": 2018,
+          "smoke_only": 1178
+        },
+        "excluded": 52,
+        "usable_images": 4254,
+        "usable_positive": 2249,
+        "usable_negative": 2005,
+        "distinct_sizes": 862,
+        "most_common_sizes": [
+          {
+            "width": 1280,
+            "height": 720,
+            "count": 1797
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "count": 839
+          },
+          {
+            "width": 480,
+            "height": 360,
+            "count": 156
+          },
+          {
+            "width": 640,
+            "height": 352,
+            "count": 135
+          },
+          {
+            "width": 540,
+            "height": 360,
+            "count": 67
+          }
+        ]
+      },
+      "train": {
+        "images": 14122,
+        "label_files": 14122,
+        "status_counts": {
+          "empty_label": 6458,
+          "invalid_annotations": 196,
+          "ok": 7468
+        },
+        "missing_label": 0,
+        "empty_label": 6458,
+        "unreadable_image": 0,
+        "invalid_annotations": 196,
+        "objects_by_class": {
+          "fire": 9559,
+          "smoke": 7637,
+          "other": 0
+        },
+        "scene_labels": {
+          "fire_and_smoke": 2975,
+          "fire_only": 836,
+          "neither": 6499,
+          "smoke_only": 3812
+        },
+        "excluded": 196,
+        "usable_images": 13926,
+        "usable_positive": 7468,
+        "usable_negative": 6458,
+        "distinct_sizes": 2298,
+        "most_common_sizes": [
+          {
+            "width": 1280,
+            "height": 720,
+            "count": 6062
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "count": 2724
+          },
+          {
+            "width": 480,
+            "height": 360,
+            "count": 476
+          },
+          {
+            "width": 640,
+            "height": 352,
+            "count": 442
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "count": 178
+          }
+        ]
+      },
+      "val": {
+        "images": 3099,
+        "label_files": 3099,
+        "status_counts": {
+          "empty_label": 1375,
+          "invalid_annotations": 46,
+          "ok": 1678
+        },
+        "missing_label": 0,
+        "empty_label": 1375,
+        "unreadable_image": 0,
+        "invalid_annotations": 46,
+        "objects_by_class": {
+          "fire": 2158,
+          "smoke": 1719,
+          "other": 0
+        },
+        "scene_labels": {
+          "fire_and_smoke": 676,
+          "fire_only": 197,
+          "neither": 1380,
+          "smoke_only": 846
+        },
+        "excluded": 46,
+        "usable_images": 3053,
+        "usable_positive": 1678,
+        "usable_negative": 1375,
+        "distinct_sizes": 632,
+        "most_common_sizes": [
+          {
+            "width": 1280,
+            "height": 720,
+            "count": 1308
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "count": 569
+          },
+          {
+            "width": 480,
+            "height": 360,
+            "count": 116
+          },
+          {
+            "width": 640,
+            "height": 352,
+            "count": 111
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "count": 39
+          }
+        ]
+      }
+    },
+    "total_images": 21527,
+    "total_usable_images": 21233,
+    "total_excluded_images": 294
+  },
+  "records_valid": true
+}

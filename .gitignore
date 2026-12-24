@@ -1,0 +1,90 @@
+# ============================================================
+# ForFire AI - repository excludes
+# ------------------------------------------------------------
+# The repository holds code, configs, tests and the small
+# result files needed to reproduce the numbers. Large
+# binaries, datasets, model weights, and any manuscript /
+# conference / presentation material stay local.
+# ============================================================
+
+# ------------------------------------------------------------
+# 1. Datasets and large binaries (never committed)
+# ------------------------------------------------------------
+dfire/
+data/yolo_view/
+data/external/images/
+data/raw/
+data/processed/train.jsonl
+data/processed/validation.jsonl
+data/processed/test.jsonl
+data/processed/sample_train.jsonl
+data/processed/token_counts.json
+data/processed/manifest.json
+data/processed_folder_split/*.jsonl
+
+# Model weights, adapters, checkpoints
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+weights/
+outputs/adapters/**
+outputs/checkpoints/**
+outputs/runs/**
+runs/**
+unsloth_compiled_cache/
+
+# ------------------------------------------------------------
+# 2. Manuscript / conference / presentation material
+#    (kept out of the public repository on purpose)
+# ------------------------------------------------------------
+paper/
+conference/
+presentation/
+output/
+downloaded/
+*.tex
+*.pdf
+*.docx
+*.pptx
+*.zip
+
+# ...but keep the small text logs the numbers and figures are rebuilt from
+# (explicit paths only: directory negations are deliberately not used so a
+#  checkpoint folder can never be pulled in by accident)
+!outputs/runs/full_e1_foldersplit/log_history.json
+!outputs/runs/full_e1_native_r8/log_history.json
+!outputs/runs/full_e1_native_r8_retime/log_history.json
+!outputs/runs/full_e1_native_r8_seed2/log_history.json
+!outputs/runs/full_e1_r512/log_history.json
+!outputs/runs/full_e1_visionlora/log_history.json
+!outputs/runs/full_e1_visionlora_seed2/log_history.json
+!outputs/runs/full_e1_visionlora_seed3/log_history.json
+!outputs/runs/pilot_native_01/log_history.json
+!runs/detect/yolo26n_dfire/results.csv
+!runs/detect/yolo26n_dfire/args.yaml
+
+# ------------------------------------------------------------
+# 3. Tool / editor / OS noise
+# ------------------------------------------------------------
+.workbuddy-ai/
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+
+# ------------------------------------------------------------
+# 4. Large prediction dumps (the evaluation JSONLs are 2 MB
+#    each; the metrics JSONs and reports are the evidence
+#    the manuscript is built from, so they stay)
+# ------------------------------------------------------------
+outputs/predictions/*.jsonl
+outputs/audit/sheet_*.png
+outputs/review/

@@ -1,0 +1,14 @@
+# Evaluation configuration. The same test records must be used for every model.
+evaluation:
+  split: test
+  max_new_tokens: 512            # cap per image; outputs hitting the cap are counted
+  max_prompt_tokens: 2048        # records whose prompt exceeds this are excluded (same rule for every model)
+  bootstrap_resamples: 1000
+  seed: 3407
+  warmup_images: 3               # untimed images before latency is recorded
+  leak_free_list: outputs/reports/leak_free_test_images.json
+  leak_free_threshold: 1         # dHash Hamming distance used to define "no near-duplicate in train/val"
+
+paths:
+  predictions: outputs/predictions
+  metrics: outputs/metrics

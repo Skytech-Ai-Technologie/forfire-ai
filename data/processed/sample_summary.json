@@ -1,0 +1,24 @@
+{
+  "prompt": "Inspect this image for visible fire and smoke. Return only a JSON object with exactly these keys: \"fire_detected\" (boolean), \"smoke_detected\" (boolean), \"objects\" (array of {\"class\": \"fire\" or \"smoke\", \"bbox_xywh_normalized\": [x_center, y_center, width, height] with values from 0 to 1}), and \"scene_label\" (one of \"fire_only\", \"smoke_only\", \"fire_and_smoke\", \"neither\"). If no fire or smoke is visible, use an empty \"objects\" array. Output no other text.",
+  "split_source": "lists",
+  "class_mapping": {
+    "fire": 1,
+    "smoke": 0
+  },
+  "excluded": {
+    "invalid_annotations": 294
+  },
+  "splits": {},
+  "sample": {
+    "count": 16,
+    "seed": 42,
+    "split": "train",
+    "scene_labels": {
+      "fire_only": 4,
+      "smoke_only": 4,
+      "fire_and_smoke": 4,
+      "neither": 4
+    }
+  },
+  "records_valid": true
+}

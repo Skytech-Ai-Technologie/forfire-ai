@@ -1,0 +1,31 @@
+# Data configuration for ForFire AI.
+#
+# class_mapping MUST state the numeric ids used by the dataset YAML.
+# They are cross-checked against the YAML class names at run time and a
+# conflict stops with an error. Ids are never assumed.
+dataset:
+  root: dfire                      # dataset root, relative to the repository
+  yaml: dataset.yaml
+  images_dir: images
+  labels_dir: labels
+  # "directories": split = subfolder name under images_dir / labels_dir.
+  # "lists":       split = <root>/<split>.txt file (looked up by file stem).
+  # This copy of D-Fire ships two conflicting partitions. The list files (which
+  # match split_manifest.csv) keep all 673 video events inside a single split;
+  # the folder layout scatters 537 events across splits, which would leak
+  # frames of the same fire between train and test. Hence "lists".
+  split_source: lists
+  splits: [train, val, test]
+  box_tolerance: 0.001             # allowed normalized overshoot of box edges
+  # Images with any malformed annotation line are kept in the manifest for the
+  # audit trail but excluded from every split instead of being treated as
+  # negatives or silently repaired.
+  exclude_invalid_annotations: true
+
+class_mapping:
+  fire: 1
+  smoke: 0
+
+duplicates:
+  near_distance: 5                 # max dHash Hamming distance for a near-duplicate
+  max_report_pairs: 5000

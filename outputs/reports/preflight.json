@@ -1,0 +1,176 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Windows 11",
+    "executable": "python.exe",
+    "packages": {
+      "unsloth": "2026.12.7",
+      "unsloth_zoo": "2026.12.6",
+      "torch": "2.13.0+cu130",
+      "transformers": "5.5.4",
+      "trl": "0.23.1",
+      "peft": "0.18.1",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.14.0",
+      "datasets": "4.8.4",
+      "PIL": "13.0.0"
+    },
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "total_vram_gb": 8.55,
+      "free_vram_gb_before_load": 7.34
+    },
+    "bf16_supported": true,
+    "disk_free_gb_working_drive": 82.33
+  },
+  "config": {
+    "model": {
+      "name": "unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit",
+      "max_seq_length": 2048,
+      "load_in_4bit": true,
+      "dtype": null,
+      "random_state": 3407
+    },
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "finetune_vision_layers": false,
+      "finetune_language_layers": true,
+      "finetune_attention_modules": true,
+      "finetune_mlp_modules": true
+    },
+    "training": {
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "num_train_epochs": 1,
+      "warmup_ratio": 0.03,
+      "logging_steps": 5,
+      "seed": 3407,
+      "dataloader_num_workers": 0,
+      "optim": "adamw_8bit"
+    },
+    "pilot": {
+      "max_steps": 20,
+      "subset_size": 200
+    },
+    "preflight": {
+      "token_sample_size": 300
+    }
+  },
+  "load_seconds": 6.5,
+  "model_class": "Qwen3VLForConditionalGeneration",
+  "processor_class": "Qwen3VLProcessor",
+  "after_load": {
+    "allocated_gb": 2.489,
+    "reserved_gb": 2.563,
+    "peak_allocated_gb": 2.489,
+    "peak_reserved_gb": 2.563
+  },
+  "token_survey": {
+    "records": 300,
+    "prompt_tokens": {
+      "min": 201,
+      "median": 903,
+      "p95": 1015,
+      "max": 2175
+    },
+    "total_tokens": {
+      "min": 312,
+      "median": 967,
+      "p95": 1220,
+      "max": 2202
+    },
+    "visual_tokens": {
+      "min": 66,
+      "median": 768,
+      "p95": 880,
+      "max": 2040
+    },
+    "fraction_over_max_seq_length": 0.0067,
+    "max_seq_length": 2048
+  },
+  "forward_pass": {
+    "image": "images/train/WEB03497.jpg",
+    "input_tokens": 967,
+    "answer_tokens": 27,
+    "loss": 0.18749035894870758,
+    "logits_returned": true,
+    "seconds": 13.891,
+    "allocated_gb": 2.509,
+    "reserved_gb": 2.682,
+    "peak_allocated_gb": 2.636,
+    "peak_reserved_gb": 2.682
+  },
+  "lora": {
+    "trainable_parameters": 8716288,
+    "trainable_millions": 8.72
+  },
+  "training_steps": {
+    "steps": [
+      {
+        "step": 1,
+        "image": "images/train/WEB03497.jpg",
+        "input_tokens": 967,
+        "loss": 0.18749035894870758,
+        "seconds": 13.183
+      },
+      {
+        "step": 2,
+        "image": "images/test/AoF06889.jpg",
+        "input_tokens": 1042,
+        "loss": 0.36598658561706543,
+        "seconds": 1.941
+      },
+      {
+        "step": 3,
+        "image": "images/test/AoF07042.jpg",
+        "input_tokens": 1042,
+        "loss": 0.024394245818257332,
+        "seconds": 0.494
+      },
+      {
+        "step": 4,
+        "image": "images/test/AoF07059.jpg",
+        "input_tokens": 1042,
+        "loss": 1.086900920199696e-05,
+        "seconds": 0.438
+      },
+      {
+        "step": 5,
+        "image": "images/test/AoF07180.jpg",
+        "input_tokens": 1042,
+        "loss": 0.001109291217289865,
+        "seconds": 0.441
+      }
+    ],
+    "first_step_seconds": 13.183,
+    "steady_state_seconds_per_step": 0.468,
+    "images_per_second": 2.139,
+    "allocated_gb": 2.631,
+    "reserved_gb": 5.209,
+    "peak_allocated_gb": 4.832,
+    "peak_reserved_gb": 5.209
+  },
+  "adapter": {
+    "directory": "outputs\\preflight\\adapter",
+    "size_mb": 34.93,
+    "reload_ok": true
+  },
+  "held_out_inference": {
+    "image": "images/train/WEB04687.jpg",
+    "new_tokens": 68,
+    "seconds": 9.57,
+    "tokens_per_second": 7.11,
+    "allocated_gb": 5.09,
+    "reserved_gb": 7.604,
+    "peak_allocated_gb": 5.155,
+    "peak_reserved_gb": 7.604,
+    "output": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.47, 0.14, 0.14, 0.14], \"label\": \"fire\"}], \"scene_label\": \"fire_only\"}",
+    "ground_truth": "{\"fire_detected\": true, \"smoke_detected\": false, \"objects\": [{\"class\": \"fire\", \"bbox_xywh_normalized\": [0.5682, 0.3917, 0.0758, 0.0611]}], \"scene_label\": \"fire_only\"}"
+  },
+  "preflight_passed": true
+}

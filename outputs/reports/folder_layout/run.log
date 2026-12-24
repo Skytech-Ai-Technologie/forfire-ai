@@ -1,0 +1,24 @@
+Split source: directories
+Images scanned: 21527
+Exact duplicate groups: 0 (cross-split: 0, images involved: 0)
+
+Near-duplicate pairs (dHash distance <= 5): 382173, cross-split: 192305 (images involved: 10963)
+  within-split pairs: {'test': 14252, 'train': 167655, 'val': 7961}
+  distance <= 0: cross-split pairs 9293, images per split {'test': 1088, 'train': 2681, 'val': 784}
+  distance <= 1: cross-split pairs 28519, images per split {'test': 1565, 'train': 4270, 'val': 1133}
+  distance <= 2: cross-split pairs 55390, images per split {'test': 1817, 'train': 5247, 'val': 1319}
+  distance <= 3: cross-split pairs 91593, images per split {'test': 2044, 'train': 5912, 'val': 1472}
+  distance <= 4: cross-split pairs 138253, images per split {'test': 2212, 'train': 6418, 'val': 1578}
+  distance <= 5: cross-split pairs 192305, images per split {'test': 2363, 'train': 6929, 'val': 1671}
+  leak-free test images at distance <= 0: 3218 of 4306
+  leak-free test images at distance <= 1: 2741 of 4306
+  leak-free test images at distance <= 2: 2489 of 4306
+  leak-free test images at distance <= 3: 2262 of 4306
+  leak-free test images at distance <= 4: 2094 of 4306
+  leak-free test images at distance <= 5: 1943 of 4306
+Leak-free test lists saved to outputs\reports\folder_layout\leak_free_test_images.json
+  cross-split by split pair: {'test|train': 97830, 'test|val': 21119, 'train|val': 73356}
+  cross-split images per split: {'test': 2363, 'train': 6929, 'val': 1671}
+
+Report saved to outputs\reports\folder_layout\duplicates.json
+exit code: 0

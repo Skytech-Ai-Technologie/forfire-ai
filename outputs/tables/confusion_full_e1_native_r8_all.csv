@@ -1,0 +1,6 @@
+truth,pred_fire_only,pred_smoke_only,pred_fire_and_smoke,pred_neither,pred_invalid
+fire_only,71,5,55,6,7
+smoke_only,0,791,38,94,20
+fire_and_smoke,20,12,511,0,39
+neither,1,35,6,1418,1
+invalid,0,0,0,0,0
