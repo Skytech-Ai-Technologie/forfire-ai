@@ -1,5 +1,7 @@
 model:
-  name: unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit
+  # Local copy of unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit (2.3 GB,
+  # not committed to Git; see README -> Reproducing the results).
+  name: models/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit
   # One 1280x720 image is about 880 visual tokens under this model's processor,
   # so the sequence length must cover image + prompt + answer (see preflight).
   max_seq_length: 2048

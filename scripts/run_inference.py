@@ -71,7 +71,10 @@ def main(argv: list[str] | None = None) -> int:
     model, processor = load_predictor(model_config["model"], adapter)
     load_seconds = time.time() - load_started
     record = {"image": str(image_path.resolve()), "split": "user_image",
-              "messages": [{"role": "user", "content": [{"type": "text", "text": PROMPT}]}]}
+              "messages": [{"role": "user", "content": [
+                  {"type": "image", "image": str(image_path.resolve())},
+                  {"type": "text", "text": PROMPT},
+              ]}]}
     # Warm up so the reported latency is not a one-off compilation time.
     predict(model, processor, record, Path("/"), max_new_tokens=8)
     result = predict(model, processor, record, Path("/"), max_new_tokens=args.max_new_tokens)

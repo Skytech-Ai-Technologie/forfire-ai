@@ -217,6 +217,26 @@ results, because the derived artifacts are committed:
 | `outputs/predictions/*.jsonl` (2 MB each) | raw per-image predictions; the derived metrics are committed |
 | `paper/`, `conference/`, `presentation/`, `output/`, `downloaded/` | manuscript and slide material |
 | `weights/` | pretrained detector weights |
+| `models/` (2.3 GB) | base Qwen3-VL-2B 4-bit weights; see below |
+
+### Base model for inference / future development
+
+`configs/train_qwen3vl_2b.yaml` points at the local copy
+`models/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit`. To recreate it (needs internet
+once, ~2.3 GB):
+
+```
+python -c "from huggingface_hub import snapshot_download; \
+snapshot_download('unsloth/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit', \
+local_dir='models/Qwen3-VL-2B-Instruct-unsloth-bnb-4bit')"
+```
+
+Then run single-image inference with the trained adapter (offline):
+
+```
+python scripts/run_inference.py --image dfire/images/test/WEB11330.jpg \
+       --adapter outputs/adapters/full_e1_visionlora
+```
 
 ### Fast path: verify without a GPU
 
