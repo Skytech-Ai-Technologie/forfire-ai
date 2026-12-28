@@ -153,7 +153,59 @@
   footer{margin-top:24px;padding:12px 16px;border:1px solid #6e441b;background:#2b1c0e;
          border-radius:10px;color:#f7cfa0;font-size:12px}
   @media(max-width:980px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- Light (white) theme ---------- */
+  html[data-theme="light"]{
+    --bg:#f3f6fb; --panel:#ffffff; --panel2:#f2f5fa; --line:#d4dce8;
+    --text:#162032; --muted:#5d6c84; --orange:#e84600; --orange2:#ff6a1a;
+    --blue:#0069c2; --green:#0a9d5b; --red:#d62839; --amber:#b98200;
+    color-scheme:light;
+  }
+  html[data-theme="light"] .card,.kpi{box-shadow:0 4px 16px rgba(20,40,80,.07)}
+  html[data-theme="light"] .card:hover{border-color:var(--orange)}
+  html[data-theme="light"] ::-webkit-scrollbar-track{background:var(--bg)}
+  html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c2ccdb;border-radius:4px}
+  html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#a5b2c6}
+  html[data-theme="light"] input,
+  html[data-theme="light"] select,
+  html[data-theme="light"] button.btn{border:1px solid var(--line)!important;background:var(--panel2)!important;color:var(--text)!important;box-shadow:none!important}
+  html[data-theme="light"] button.btn.primary{background:var(--orange)!important;color:#fff!important;border:none!important}
+  html[data-theme="light"] button.btn.primary:hover{background:var(--orange2)!important;color:#fff!important}
+  html[data-theme="light"] button.btn:hover{border-color:var(--orange)!important;color:var(--orange)!important}
+  html[data-theme="light"] .stage{background:#0b1220;border-color:var(--line);box-shadow:inset 0 0 24px rgba(0,0,0,.18)}
+  html[data-theme="light"] .placeholder{color:#9fb0c8}
+  html[data-theme="light"] .placeholder b{color:#eef2f9}
+  html[data-theme="light"] h1{background:linear-gradient(to right,#162032,#4b5a72);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  html[data-theme="light"] .pill{background:var(--panel2);border-color:var(--line);color:var(--muted)}
+  html[data-theme="light"] .warn{color:#9a4b00;background:#fff3e0;border-color:#f0c089}
+  html[data-theme="light"] .card{border-color:var(--line)}
+  html[data-theme="light"] .card-h{background:rgba(15,35,70,.02)}
+  html[data-theme="light"] .tabs{background:var(--panel2);border-color:var(--line)}
+  html[data-theme="light"] .tab.active{background:var(--orange);color:#fff}
+  html[data-theme="light"] .live-pill{background:#fff1e6;border-color:#f3b98a;color:#c2410c}
+  html[data-theme="light"] .live-pill.off{background:var(--panel2);border-color:var(--line);color:var(--muted)}
+  html[data-theme="light"] .drop{background:rgba(15,35,70,.015)}
+  html[data-theme="light"] .drop:hover,.drop.over{background:rgba(232,70,0,.05)}
+  html[data-theme="light"] .scene{box-shadow:0 2px 10px rgba(20,40,80,.05)}
+  html[data-theme="light"] .scene.fire_and_smoke{border-color:#f2b48a;background:linear-gradient(120deg,#fff1e6,#fff8f2)}
+  html[data-theme="light"] .scene.fire_and_smoke .big{color:#d94100}
+  html[data-theme="light"] .scene.fire_only{border-color:#ebd38a;background:linear-gradient(120deg,#fff8e3,#fffcf4)}
+  html[data-theme="light"] .scene.fire_only .big{color:#a36d00}
+  html[data-theme="light"] .scene.smoke_only{border-color:#9dc5ea;background:linear-gradient(120deg,#eaf4ff,#f7fbff)}
+  html[data-theme="light"] .scene.smoke_only .big{color:#0069c2}
+  html[data-theme="light"] .scene.neither{border-color:#8fd5b4;background:linear-gradient(120deg,#e8f8f0,#f6fdf9)}
+  html[data-theme="light"] .scene.neither .big{color:#088a52}
+  html[data-theme="light"] .scene.invalid{border-color:#f0a6ad;background:#fff0f1}
+  html[data-theme="light"] .scene.invalid .big{color:var(--red)}
+  html[data-theme="light"] .flag.on.fire{border-color:#f2b48a;background:#fff7f1}
+  html[data-theme="light"] .flag.on.smoke{border-color:#9dc5ea;background:#f1f8ff}
+  html[data-theme="light"] pre{background:var(--panel2);color:#26324a}
+  html[data-theme="light"] footer{background:#fff7e6;border-color:#f0c987;color:#8a4b00}
 </style>
+<script>
+  // Apply the saved theme before first paint to avoid a dark flash.
+  try{ if(localStorage.getItem('forfire-theme')==='light') document.documentElement.setAttribute('data-theme','light'); }catch(e){}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -168,6 +220,7 @@
       <span class="pill warn">RESEARCH PROTOTYPE</span>
       <span class="pill"><span id="dot" class="dot"></span><span id="status">Connecting…</span></span>
       <span class="pill" id="gpu">GPU —</span>
+      <button id="btnTheme" class="btn" type="button" title="Switch between dark and white theme">White theme</button>
     </div>
   </header>
 
@@ -320,6 +373,14 @@
 
 <script>
 const $ = id => document.getElementById(id);
+
+function applyTheme(light){
+  document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+  $('btnTheme').textContent = light ? 'Dark theme' : 'White theme';
+  try{ localStorage.setItem('forfire-theme', light ? 'light' : 'dark'); }catch(e){}
+}
+applyTheme(document.documentElement.getAttribute('data-theme')==='light');
+$('btnTheme').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme')!=='light');
 let stream = null, busy = false, pendingFile = null, timer = null, session = [];
 let ytInfo = null, ytTimer = null, lastMirror = false, seekTimer = null;
 let camLiveTimer = null, camInFlight = false, camFrames = 0, camFpsStart = 0;
