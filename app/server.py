@@ -94,6 +94,12 @@ class YouTubeFrame(BaseModel):
     engine: str = "vlm"
 
 
+class LocalVideoFrame(BaseModel):
+    video_id: str
+    time: float = 0.0
+    engine: str = "vlm"
+
+
 VIDEO_UPLOAD_DIR = Path(tempfile.gettempdir()) / "forfire_video_uploads"
 VIDEO_UPLOAD_TTL = 2 * 3600
 VIDEO_MAX_MB = 500
@@ -731,6 +737,54 @@ def video_live_stream(video_id: str, start: float = 0.0, fps: float = 8.0,
     return _sse_response(lambda: _detection_events(
         frames(), title, duration, start, rate, pace, stop_at, "uploaded-video"
     ))
+
+
+def _local_video_frame(video_id: str, time: float):
+    """Seek a local uploaded video and return (PIL image, filename, clamped time, duration)."""
+    import av
+
+    with _VIDEO_LOCK:
+        item = _VIDEO_STORE.get(video_id)
+    if not item or not item["path"].is_file():
+        raise HTTPException(404, "Uploaded video not found — please upload it again.")
+    duration = item["duration"]
+    target = max(0.0, min(time, duration or time))
+    with av.open(str(item["path"])) as container:
+        container.seek(int(max(0.0, target - 3.0) / av.time_base), backward=True)
+        chosen = None
+        for frame in container.decode(video=0):
+            pts = float(frame.pts * frame.time_base) if frame.pts is not None else 0.0
+            if pts >= target - 0.25:
+                chosen = frame
+                break
+            chosen = frame
+        if chosen is None:
+            raise HTTPException(400, "Could not decode a frame at this timestamp.")
+        image = chosen.to_image().convert("RGB")
+    return image, item["filename"], target, duration
+
+
+@app.get("/video/frame-image")
+def video_frame_image(video_id: str, time: float = 0.0):
+    """Return a raw JPEG frame at a timestamp (for scrubbing uploaded videos)."""
+    image, _, _, _ = _local_video_frame(video_id, time)
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=85)
+    return Response(content=buffer.getvalue(), media_type="image/jpeg")
+
+
+@app.post("/video/frame")
+def video_frame(payload: LocalVideoFrame):
+    """Analyse one frame of an uploaded video with either Qwen3-VL LoRA or YOLO26n."""
+    image, title, target, duration = _local_video_frame(payload.video_id, payload.time)
+    if payload.engine == "yolo":
+        result = _yolo_detect(image, f"uploaded:{title}@{target:.1f}s", annotated=True)
+    else:
+        result = _infer(image, f"uploaded:{title}@{target:.1f}s")
+    result["time"] = round(target, 1)
+    result["duration"] = round(duration, 2)
+    result["video_title"] = title
+    return result
 
 
 @app.delete("/video/{video_id}")

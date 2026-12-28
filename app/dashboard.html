@@ -343,7 +343,10 @@
         <div id="view-localvideo" class="view">
           <div class="engine-row">
             <span class="label">Detection engine</span>
-            <select disabled><option>YOLO26n — real-time video detection</option></select>
+            <select id="lvEngine">
+              <option value="yolo" selected>YOLO26n — real-time video detection</option>
+              <option value="vlm">Qwen3-VL-2B LoRA — structured JSON per frame (~10 s/frame)</option>
+            </select>
             <span id="lvLive" class="live-pill off"><span class="dot"></span><span id="lvLiveText">IDLE</span></span>
           </div>
           <div id="lvDrop" class="drop">
@@ -356,17 +359,24 @@
             <img id="lvFrameImg" alt="Uploaded video frame" style="display:none">
             <div id="lvPlaceholder" class="placeholder"><b>Upload a video</b>Choose a local video, then start real-time YOLO26n detection</div>
           </div>
-          <div class="controls">
+          <div id="lvYoloControls" class="controls">
             <button id="btnLvLive" class="btn primary" disabled>Start real-time detection</button>
             <button id="btnLvStop" class="btn" disabled>Stop</button>
             <select id="lvFps"><option value="5">5 FPS</option><option value="8" selected>8 FPS</option><option value="12">12 FPS</option></select>
             <select id="lvSpeed"><option value="1" selected>1× speed</option><option value="2">2×</option><option value="4">4×</option></select>
           </div>
-          <div class="sec-title"><span>Start time</span><span id="lvSeekLabel">0:00</span></div>
+          <div id="lvVlmControls" class="controls" style="display:none">
+            <input id="lvTime" type="number" min="0" step="1" placeholder="sec">
+            <button id="btnLvFrame" class="btn primary" disabled>Analyze frame with VLM</button>
+            <select id="lvScanSteps"><option value="3">3 frames</option><option value="5" selected>5 frames</option><option value="8">8 frames</option></select>
+            <button id="btnLvScan" class="btn" disabled>Scan video with VLM</button>
+          </div>
+          <div class="sec-title"><span id="lvSeekTitle">Start time</span><span id="lvSeekLabel">0:00</span></div>
           <div class="controls">
             <input id="lvSeek" type="range" min="0" max="100" value="0" style="flex:1;min-width:180px">
           </div>
-          <div class="status-line">Video stays on this machine — decoded and analysed locally on your GPU, never uploaded to the cloud.</div>
+          <div id="lvTimeline" class="samples" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:10px"></div>
+          <div class="status-line">Video stays on this machine — decoded and analysed locally on your GPU, never uploaded to the cloud. VLM analysis is ~10 s per frame, so use it for selected frames or sparse scans; YOLO26n runs at 8–12 FPS.</div>
         </div>
 
         <div id="status" class="status-line"></div>
@@ -957,9 +967,78 @@ async function uploadLocalVideo(file){
     $('lvSeek').value='0'; $('lvSeekLabel').textContent='0:00 / '+fmtTime(data.duration);
     $('lvFrameImg').style.display='none';
     $('lvPlaceholder').style.display='flex';
-    $('btnLvLive').disabled=false;
-    setStatus('Video ready — press “Start real-time detection”');
+    $('lvTimeline').innerHTML='';
+    $('btnLvLive').disabled=false; $('btnLvFrame').disabled=false; $('btnLvScan').disabled=false;
+    setStatus('Video ready — '+($('lvEngine').value==='vlm'
+      ? 'press “Analyze frame with VLM” or “Scan video with VLM”'
+      : 'press “Start real-time detection”'));
   }catch(e){ $('lvMeta').textContent='Error: '+e.message; setStatus('Video upload: '+e.message,true); }
+}
+
+function lvSetEngine(){
+  const vlm=$('lvEngine').value==='vlm';
+  $('lvYoloControls').style.display=vlm?'none':'flex';
+  $('lvVlmControls').style.display=vlm?'flex':'none';
+  $('lvSeekTitle').textContent=vlm?'Frame time':'Start time';
+  $('lvPlaceholder').innerHTML=vlm
+    ? '<b>Qwen3-VL LoRA mode</b>Upload a video, then analyze selected frames (~10 s/frame) or run a sparse scan'
+    : '<b>Upload a video</b>Choose a local video, then start real-time YOLO26n detection';
+  if(vlm) stopLvLive();
+}
+
+async function lvAnalyzeAt(t){
+  if(!lvInfo || busy) return;
+  busy=true;
+  const engine=$('lvEngine').value;
+  setStatus('Analysing frame at '+fmtTime(t)+' with '+(engine==='yolo'?'YOLO26n':'Qwen3-VL LoRA')+'…');
+  try{
+    const res=await fetch('/video/frame',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({video_id:lvInfo.video_id,time:t,engine:engine})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||'frame analysis failed');
+    $('lvFrameImg').src=data.annotated_image;
+    $('lvFrameImg').style.display='block';
+    $('lvPlaceholder').style.display='none';
+    $('lvTime').value=Math.round(t);
+    $('lvSeek').value=Math.round(t);
+    $('lvSeekLabel').textContent=fmtTime(t)+' / '+fmtTime(lvInfo.duration);
+    render(data,{live:true,noOverlay:true});
+    setStatus('Frame at '+fmtTime(t)+' analysed with '+data.engine+' in '+
+      (data.seconds<1?Math.round(data.seconds*1000)+' ms':data.seconds.toFixed(1)+' s')+
+      (data.warmup?' (includes GPU warm-up)':''));
+    refreshHealth();
+  }catch(e){ setStatus('Frame error: '+e.message,true); }
+  finally{ busy=false; }
+}
+
+async function lvScanVlm(){
+  if(!lvInfo || busy) return;
+  stopLvLive();
+  const n=Number($('lvScanSteps').value)||5;
+  const dur=Number(lvInfo.duration)||1;
+  $('lvTimeline').innerHTML='';
+  for(let i=0;i<n;i++){
+    const t=dur*i/Math.max(1,n-1);
+    busy=true; setStatus('VLM scanning frame '+(i+1)+'/'+n+' at '+fmtTime(t)+'…');
+    try{
+      const res=await fetch('/video/frame',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({video_id:lvInfo.video_id,time:t,engine:'vlm'})});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data.detail||'frame failed');
+      $('lvFrameImg').src=data.annotated_image;
+      $('lvFrameImg').style.display='block';
+      $('lvPlaceholder').style.display='none';
+      render(data,{live:true,noOverlay:true});
+      const card=document.createElement('button'); card.className='sample';
+      card.innerHTML='<img src="'+data.annotated_image+'" alt=""><div><b>'+fmtTime(t)+'</b>'+
+        (data.scene_label||'invalid').replace(/_/g,' ')+'</div>';
+      card.onclick=()=>{ render(data,{live:true,noOverlay:true}); $('lvFrameImg').src=data.annotated_image;
+        $('lvSeek').value=Math.round(t); $('lvSeekLabel').textContent=fmtTime(t)+' / '+fmtTime(dur); };
+      $('lvTimeline').appendChild(card);
+    }catch(e){ setStatus('VLM scan error at '+fmtTime(t)+': '+e.message,true); break; }
+    finally{ busy=false; }
+  }
+  if($('lvTimeline').children.length===n) setStatus('VLM scan complete ('+n+' frames) — click a card to inspect');
 }
 
 const lvDrop=$('lvDrop'), lvFile=$('lvFile');
@@ -969,9 +1048,16 @@ lvDrop.ondragleave=()=>lvDrop.classList.remove('over');
 lvDrop.ondrop=e=>{e.preventDefault();lvDrop.classList.remove('over');
   if(e.dataTransfer.files[0]) uploadLocalVideo(e.dataTransfer.files[0]);};
 lvFile.onchange=()=>{ if(lvFile.files[0]) uploadLocalVideo(lvFile.files[0]); };
+$('lvEngine').onchange=lvSetEngine;
 $('btnLvLive').onclick=startLvLive;
 $('btnLvStop').onclick=stopLvLive;
-$('lvSeek').oninput=()=>{ $('lvSeekLabel').textContent=fmtTime(Number($('lvSeek').value))+' / '+fmtTime(lvInfo?lvInfo.duration:0); };
+$('btnLvFrame').onclick=()=>lvAnalyzeAt(Number($('lvTime').value)||0);
+$('btnLvScan').onclick=lvScanVlm;
+$('lvSeek').oninput=()=>{
+  const t=Number($('lvSeek').value);
+  $('lvTime').value=t;
+  $('lvSeekLabel').textContent=fmtTime(t)+' / '+fmtTime(lvInfo?lvInfo.duration:0);
+};
 
 window.addEventListener('resize',()=>{
   if(stream) drawOverlay([],true);
@@ -983,7 +1069,7 @@ if(initialTab && document.querySelector('.tab[data-view="'+initialTab+'"]')){
   document.querySelector('.tab[data-view="'+initialTab+'"]').click();
 }
 if(params.get('url')){ $('ytUrl').value=params.get('url'); loadYoutube(); }
-refreshHealth(); loadSummary(); setInterval(refreshHealth,15000);
+lvSetEngine(); refreshHealth(); loadSummary(); setInterval(refreshHealth,15000);
 </script>
 </body>
 </html>
