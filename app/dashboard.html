@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForFire AI — Real-time fire &amp; smoke dashboard</title>
+<style>
+  :root{
+    --bg:#0a0f1c; --panel:#121a2c; --panel2:#182238; --line:#27344f;
+    --text:#eef2f9; --muted:#93a2bd; --orange:#f5822a; --orange2:#ffb066;
+    --blue:#7ba7e8; --green:#3fc48a; --red:#f26464; --amber:#f3c14b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#1c2947 0%,var(--bg) 55%);
+       color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:1500px;margin:0 auto;padding:20px 26px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#f5822a,#c94b12);
+        display:grid;place-items:center;box-shadow:0 6px 22px rgba(245,130,42,.35)}
+  .logo svg{width:26px;height:26px}
+  h1{margin:0;font-size:24px;letter-spacing:-.4px;font-weight:750}
+  .sub{color:var(--muted);font-size:12px;margin-top:1px}
+  .top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+        background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.ready{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .dot.loading{background:var(--amber);animation:pulse 1s infinite}
+  .dot.error{background:var(--red)}
+  @keyframes pulse{50%{opacity:.35}}
+  .warn{color:#ffd7a8;background:#3a2413;border-color:#7a4a1f}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+  .kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+       border-radius:14px;padding:14px 16px}
+  .kpi .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+  .kpi .value{font-size:28px;font-weight:750;letter-spacing:-.8px;margin-top:4px}
+  .kpi .value small{font-size:13px;color:var(--muted);font-weight:500}
+  .kpi .foot{color:var(--muted);font-size:11px;margin-top:2px}
+  .kpi.a .value{color:var(--orange)} .kpi.b .value{color:var(--green)}
+  .kpi.c .value{color:var(--blue)} .kpi.d .value{color:var(--amber)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr);gap:16px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+          border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+  .card-h h2{margin:0;font-size:15px;font-weight:650}
+  .card-h .tag{font-size:11px;color:var(--muted)}
+  .card-b{padding:18px}
+  .tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
+  .tab{flex:1;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);
+       font:inherit;font-size:13px;cursor:pointer;transition:.15s}
+  .tab.active{background:var(--orange);color:#1b0d04;font-weight:700}
+  .view{display:none;margin-top:14px}
+  .view.active{display:block}
+  .stage{position:relative;background:#070b14;border:1px solid var(--line);border-radius:12px;
+         overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+  .stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .stage img{width:100%;height:100%;object-fit:contain}
+  .placeholder{color:var(--muted);text-align:center;padding:20px;font-size:13px}
+  .placeholder b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;
+             padding:9px 14px;font:inherit;font-size:13px;cursor:pointer;transition:.15s}
+  button.btn:hover{border-color:var(--orange);color:var(--orange2)}
+  button.btn.primary{background:var(--orange);border-color:var(--orange);color:#1b0d04;font-weight:700}
+  button.btn.primary:hover{background:var(--orange2)}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
+  label.toggle{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:34px 20px;text-align:center;
+        cursor:pointer;transition:.15s;background:rgba(255,255,255,.01)}
+  .drop:hover,.drop.over{border-color:var(--orange);background:rgba(245,130,42,.06)}
+  .drop b{display:block;font-size:15px;margin-bottom:4px}
+  .samples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .sample{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2);
+          cursor:pointer;text-align:left;color:var(--text);padding:0;font:inherit}
+  .sample:hover{border-color:var(--orange)}
+  .sample img{width:100%;height:88px;object-fit:cover;display:block}
+  .sample div{padding:7px 9px;font-size:11px;color:var(--muted)}
+  .sample b{display:block;color:var(--text);font-size:12px}
+  .status-line{margin-top:12px;font-size:12px;color:var(--muted);min-height:18px}
+  .status-line.error{color:var(--red)}
+  .scene{display:flex;align-items:center;justify-content:space-between;gap:10px;
+         padding:14px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+  .scene .big{font-size:20px;font-weight:750;letter-spacing:-.3px}
+  .scene .cap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+  .badge{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .scene.fire_and_smoke{border-color:#7b3a14;background:linear-gradient(120deg,#3a200f,#1b1722)}
+  .scene.fire_and_smoke .big{color:var(--orange)}
+  .scene.fire_only{border-color:#7b5a14;background:linear-gradient(120deg,#33260f,#1b1722)}
+  .scene.fire_only .big{color:var(--amber)}
+  .scene.smoke_only{border-color:#2c4a78;background:linear-gradient(120deg,#142338,#1b1722)}
+  .scene.smoke_only .big{color:var(--blue)}
+  .scene.neither{border-color:#225e46;background:linear-gradient(120deg,#102c22,#1b1722)}
+  .scene.neither .big{color:var(--green)}
+  .scene.invalid{border-color:#7a2c2c;background:#301616}
+  .scene.invalid .big{color:var(--red)}
+  .flags{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .flag{padding:11px 13px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);
+        display:flex;align-items:center;justify-content:space-between}
+  .flag .name{font-size:12px;color:var(--muted)}
+  .flag .state{font-weight:700;font-size:13px}
+  .flag.on.fire{border-color:#7b3a14} .flag.on.fire .state{color:var(--orange)}
+  .flag.on.smoke{border-color:#2c4a78} .flag.on.smoke .state{color:var(--blue)}
+  .flag.off .state{color:var(--muted)}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .mini div{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+  .mini span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .mini b{font-size:14px}
+  .sec-title{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
+             margin:16px 0 7px;display:flex;justify-content:space-between}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11px}
+  td.class-fire{color:var(--orange);font-weight:700} td.class-smoke{color:var(--blue);font-weight:700}
+  pre{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;
+      font:11px/1.45 ui-monospace,Consolas,monospace;color:#c8d6f0;max-height:190px;overflow:auto;white-space:pre-wrap}
+  .result-img{margin-top:14px;display:none;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .result-img.show{display:block}
+  .result-img img{width:100%;display:block}
+  .result-img .cap{font-size:11px;color:var(--muted);padding:6px 10px;background:var(--panel2)}
+  .dist{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--bg);margin-top:8px}
+  .dist i{display:block;height:100%}
+  footer{margin-top:24px;padding:12px 16px;border:1px solid #6e441b;background:#2b1c0e;
+         border-radius:10px;color:#f7cfa0;font-size:12px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2c1.5 3.5 5 5.4 5 9.5A5 5 0 0 1 12 16.5 5 5 0 0 1 7 11.5C7 8.5 9 6.5 10 5c.3 1.4 1 2.3 2 2.7C11.5 6 11.4 3.9 12 2Z" fill="#fff"/><path d="M12 22c3.3 0 6-2.4 6-5.5 0-1.7-.8-3.2-2-4.2.2 1.6-.5 2.7-1.6 3.1.2-1.4-.5-2.6-1.4-3.4-.1 1.3-.8 2.1-1.7 2.4-1.2-1.1-1.3-2.7-1.3-3.4C8.4 12.6 7 14.3 7 16.5 7 19.6 8.7 22 12 22Z" fill="#ffd18a"/></svg>
+      </div>
+      <div><h1>ForFire AI</h1><div class="sub">Qwen3-VL-2B + vision&amp;language LoRA · real-time fire &amp; smoke scene interpretation</div></div>
+    </div>
+    <div class="top-right">
+      <span class="pill warn">RESEARCH PROTOTYPE</span>
+      <span class="pill"><span id="dot" class="dot"></span><span id="status">Connecting…</span></span>
+      <span class="pill" id="gpu">GPU —</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a"><div class="label">Test accuracy</div><div class="value" id="kAcc">—</div><div class="foot">3,130 D-Fire test images</div></div>
+    <div class="kpi b"><div class="label">Schema-valid</div><div class="value" id="kValid">—</div><div class="foot">structured JSON in one pass</div></div>
+    <div class="kpi c"><div class="label">Macro-F1</div><div class="value" id="kF1">—</div><div class="foot">4 scene classes</div></div>
+    <div class="kpi d"><div class="label">Median latency</div><div class="value" id="kLat">—</div><div class="foot">one image at a time</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-h"><h2>Analysis workspace</h2><span class="tag">Live camera · upload · test samples</span></div>
+      <div class="card-b">
+        <div class="tabs">
+          <button class="tab active" data-view="camera">Live camera</button>
+          <button class="tab" data-view="upload">Upload image</button>
+          <button class="tab" data-view="samples">Test samples</button>
+        </div>
+
+        <div id="view-camera" class="view active">
+          <div class="stage">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div id="camPlaceholder" class="placeholder"><b>PC camera is off</b>Press “Start camera” to begin live analysis</div>
+          </div>
+          <div class="controls">
+            <button id="btnStart" class="btn primary">Start camera</button>
+            <button id="btnStop" class="btn" disabled>Stop camera</button>
+            <button id="btnFrame" class="btn" disabled>Analyze frame</button>
+            <label class="toggle"><input type="checkbox" id="autoScan"> Auto-scan</label>
+            <select id="interval"><option value="3">every 3 s</option><option value="5" selected>every 5 s</option><option value="10">every 10 s</option></select>
+          </div>
+        </div>
+
+        <div id="view-upload" class="view">
+          <div id="drop" class="drop">
+            <b>Drop an image here or click to choose</b>
+            <span>JPG / PNG / WEBP — analysed locally on your GPU</span>
+            <input id="file" type="file" accept="image/*" hidden>
+          </div>
+          <div class="controls"><button id="btnUpload" class="btn primary" disabled>Analyze image</button></div>
+        </div>
+
+        <div id="view-samples" class="view">
+          <div class="samples">
+            <button class="sample" data-sample="WEB11330.jpg">
+              <img src="/sample/WEB11330.jpg" alt=""><div><b>WEB11330</b>fire + smoke (agreement)</div></button>
+            <button class="sample" data-sample="WEB10504.jpg">
+              <img src="/sample/WEB10504.jpg" alt=""><div><b>WEB10504</b>fire only → fire + smoke</div></button>
+            <button class="sample" data-sample="WEB10500.jpg">
+              <img src="/sample/WEB10500.jpg" alt=""><div><b>WEB10500</b>schema failure case</div></button>
+          </div>
+        </div>
+
+        <div id="status" class="status-line"></div>
+        <div id="resultImg" class="result-img">
+          <img id="annotated" alt="Annotated prediction"><div class="cap">Predicted boxes — orange: fire · blue: smoke</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Detection report</h2><span class="tag" id="reportTime">waiting for input</span></div>
+      <div class="card-b">
+        <div id="scene" class="scene neither">
+          <div><div class="cap">Predicted scene</div><div class="big" id="sceneLabel">—</div></div>
+          <span class="badge" id="sceneBadge">IDLE</span>
+        </div>
+        <div class="flags">
+          <div class="flag off" id="flagFire"><span class="name">Fire detected</span><span class="state" id="fireState">—</span></div>
+          <div class="flag off" id="flagSmoke"><span class="name">Smoke detected</span><span class="state" id="smokeState">—</span></div>
+        </div>
+        <div class="mini">
+          <div><span>Latency</span><b id="mLat">—</b></div>
+          <div><span>Schema</span><b id="mSchema">—</b></div>
+          <div><span>Objects</span><b id="mObj">—</b></div>
+        </div>
+
+        <div class="sec-title"><span>Detected objects</span><span id="objCount">0 boxes</span></div>
+        <table><thead><tr><th>Class</th><th>x</th><th>y</th><th>w</th><th>h</th></tr></thead><tbody id="objRows"><tr><td colspan="5" style="color:var(--muted)">No analysis yet</td></tr></tbody></table>
+
+        <div class="sec-title"><span>Raw model output</span></div>
+        <pre id="rawJson">{}</pre>
+
+        <div class="sec-title"><span>Session</span><span id="sessCount">0 analyses</span></div>
+        <div class="mini"><div><span>Avg latency</span><b id="sessLat">—</b></div><div><span>Fire flags</span><b id="sessFire">0</b></div><div><span>Smoke flags</span><b id="sessSmoke">0</b></div></div>
+        <div class="dist" id="dist"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>⚠ AI PREDICTION — REQUIRES HUMAN VERIFICATION. This is a research prototype, not a certified life-safety or emergency system.</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let stream = null, busy = false, pendingFile = null, timer = null, session = [];
+
+function setStatus(msg, err=false){ const el=$('status'); el.textContent=msg; el.className='status-line'+(err?' error':''); }
+function fmtPct(v){ return (v*100).toFixed(1)+'%'; }
+
+async function refreshHealth(){
+  try{
+    const h = await (await fetch('/health')).json();
+    $('dot').className = 'dot ' + h.status;
+    $('status').textContent = h.status==='ready' ? 'Model ready' : h.status==='loading' ? 'Loading model (first call)…' : h.status==='error' ? 'Model error' : 'Model idle — will load on first analysis';
+    $('gpu').textContent = (h.model||'').split('/').pop() + ' · ' + (h.load_seconds ? h.load_seconds+' s load' : 'GPU');
+    if(h.error) setStatus(h.error, true);
+  }catch(e){ $('dot').className='dot error'; $('status').textContent='Server offline'; }
+}
+
+async function loadSummary(){
+  try{
+    const s = await (await fetch('/metrics/summary')).json();
+    if(!s.accuracy) return;
+    $('kAcc').textContent = fmtPct(s.accuracy);
+    $('kValid').textContent = fmtPct(s.schema_valid_rate);
+    $('kF1').textContent = s.macro_f1.toFixed(3);
+    $('kLat').textContent = s.median_latency.toFixed(1)+' s';
+    $('gpu').title = s.gpu || '';
+  }catch(e){}
+}
+
+function render(r){
+  $('reportTime').textContent = r.timestamp || '';
+  const label = r.scene_label || 'invalid';
+  const box = $('scene'); box.className = 'scene ' + label;
+  $('sceneLabel').textContent = label.replace(/_/g,' ');
+  $('sceneBadge').textContent = r.schema_valid ? 'VALID JSON' : 'INVALID';
+  $('sceneBadge').style.background = r.schema_valid ? 'rgba(63,196,138,.14)' : 'rgba(242,100,100,.18)';
+  $('sceneBadge').style.color = r.schema_valid ? 'var(--green)' : 'var(--red)';
+
+  for(const [id,key,on] of [['flagFire','fire_detected','fire'],['flagSmoke','smoke_detected','smoke']]){
+    const el=$(id), val=!!r[key];
+    el.className='flag '+(val?'on '+on:'off');
+    $(id==='flagFire'?'fireState':'smokeState').textContent = val ? 'YES' : 'NO';
+  }
+  $('mLat').textContent = r.seconds.toFixed(2)+' s';
+  $('mSchema').textContent = r.schema_valid ? 'valid' : 'invalid';
+  $('mObj').textContent = (r.objects||[]).length;
+  $('objCount').textContent = (r.objects||[]).length+' boxes';
+  $('objRows').innerHTML = (r.objects||[]).length ? r.objects.map(o=>{
+    const b=o.bbox_xywh_normalized||[0,0,0,0];
+    return `<tr><td class="class-${o.class}">${o.class}</td><td>${b[0].toFixed(3)}</td><td>${b[1].toFixed(3)}</td><td>${b[2].toFixed(3)}</td><td>${b[3].toFixed(3)}</td></tr>`;
+  }).join('') : '<tr><td colspan="5" style="color:var(--muted)">No objects</td></tr>';
+  $('rawJson').textContent = r.output_text || '{}';
+  $('annotated').src = r.annotated_image;
+  $('resultImg').classList.add('show');
+  drawOverlay(r.objects||[]);
+
+  session.push(r); if(session.length>25) session.shift();
+  $('sessCount').textContent = session.length+' analyses';
+  $('sessLat').textContent = (session.reduce((a,b)=>a+b.seconds,0)/session.length).toFixed(2)+' s';
+  $('sessFire').textContent = session.filter(x=>x.fire_detected).length;
+  $('sessSmoke').textContent = session.filter(x=>x.smoke_detected).length;
+  const counts={fire_and_smoke:0,fire_only:0,smoke_only:0,neither:0,invalid:0};
+  session.forEach(x=>counts[x.scene_label]=(counts[x.scene_label]||0)+1);
+  const colors={fire_and_smoke:'#f5822a',fire_only:'#f3c14b',smoke_only:'#7ba7e8',neither:'#3fc48a',invalid:'#f26464'};
+  $('dist').innerHTML = Object.entries(counts).filter(([,c])=>c).map(([k,c])=>`<i style="width:${c/session.length*100}%;background:${colors[k]}" title="${k}: ${c}"></i>`).join('');
+}
+
+function drawOverlay(objects){
+  const c=$('overlay'), v=$('video');
+  c.width=v.videoWidth||640; c.height=v.videoHeight||480;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+  // video is CSS-mirrored; mirror box x accordingly
+  for(const o of objects){
+    const b=o.bbox_xywh_normalized; if(!b||b.length!==4) continue;
+    const w=b[2]*c.width, h=b[3]*c.height;
+    const x=(1-b[0])*c.width-w/2, y=b[1]*c.height-h/2;
+    ctx.strokeStyle=o.class==='fire'?'#ff5a00':'#78a0e0'; ctx.lineWidth=3;
+    ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle=ctx.strokeStyle; ctx.font='bold 13px sans-serif';
+    ctx.fillText(o.class.toUpperCase(), x+4, Math.max(14,y-4));
+  }
+}
+
+async function postForm(blob, name){
+  if(busy) return;
+  busy=true; setStatus('Analysing with ForFire AI…');
+  try{
+    const fd=new FormData(); fd.append('file',blob,name||'live.jpg');
+    const res=await fetch('/predict',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||'inference failed');
+    render(data); setStatus('Analysed in '+data.seconds.toFixed(2)+' s');
+    refreshHealth();
+  }catch(e){ setStatus('Error: '+e.message, true); }
+  finally{ busy=false; }
+}
+
+async function captureFrame(){
+  const v=$('video');
+  if(!v.videoWidth) return;
+  const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+  const ctx=c.getContext('2d'); ctx.translate(c.width,0); ctx.scale(-1,1); ctx.drawImage(v,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  await postForm(blob,'camera.jpg');
+}
+
+function setAuto(){
+  clearInterval(timer);
+  if($('autoScan').checked && stream){
+    timer=setInterval(()=>{ if(!busy) captureFrame(); }, Number($('interval').value)*1000);
+  }
+}
+
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});
+    $('video').srcObject=stream;
+    $('camPlaceholder').style.display='none';
+    $('btnStart').disabled=true; $('btnStop').disabled=false; $('btnFrame').disabled=false;
+    setStatus('Camera live — press “Analyze frame” or enable Auto-scan');
+    setAuto();
+  }catch(e){ setStatus('Camera unavailable: '+e.message,true); }
+}
+function stopCamera(){
+  clearInterval(timer);
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  stream=null; $('video').srcObject=null; $('overlay').getContext('2d').clearRect(0,0,2000,2000);
+  $('camPlaceholder').style.display='block';
+  $('btnStart').disabled=false; $('btnStop').disabled=true; $('btnFrame').disabled=true;
+  $('autoScan').checked=false; setStatus('Camera stopped');
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $('view-'+b.dataset.view).classList.add('active');
+});
+
+$('btnStart').onclick=startCamera;
+$('btnStop').onclick=stopCamera;
+$('btnFrame').onclick=captureFrame;
+$('autoScan').onchange=setAuto;
+$('interval').onchange=setAuto;
+
+const drop=$('drop'), file=$('file');
+drop.onclick=()=>file.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');
+  if(e.dataTransfer.files[0]){pendingFile=e.dataTransfer.files[0];$('btnUpload').disabled=false;setStatus('Selected: '+pendingFile.name);}};
+file.onchange=()=>{ if(file.files[0]){pendingFile=file.files[0];$('btnUpload').disabled=false;setStatus('Selected: '+pendingFile.name);} };
+$('btnUpload').onclick=()=>{ if(pendingFile) postForm(pendingFile,pendingFile.name); };
+
+document.querySelectorAll('.sample').forEach(b=>b.onclick=async()=>{
+  try{
+    const r=await fetch('/sample/'+b.dataset.sample);
+    const blob=await r.blob();
+    await postForm(blob,b.dataset.sample);
+  }catch(e){setStatus('Sample error: '+e.message,true);}
+});
+
+refreshHealth(); loadSummary(); setInterval(refreshHealth,15000);
+</script>
+</body>
+</html>

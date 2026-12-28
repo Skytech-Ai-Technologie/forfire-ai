@@ -238,6 +238,22 @@ python scripts/run_inference.py --image dfire/images/test/WEB11330.jpg \
        --adapter outputs/adapters/full_e1_visionlora
 ```
 
+### ForFire AI dashboard (real-time camera and image upload)
+
+Double-click `13_RUN_ForFire_AI_Dashboard.cmd` (or run
+`python -m uvicorn app.server:app --host 127.0.0.1 --port 8000` with the
+Unsloth Python) and open **http://127.0.0.1:8000**. The dashboard loads the
+exact fine-tuned model once and serves:
+- **Live camera** — webcam frames via `getUserMedia`, manual “Analyze frame” or
+  auto-scan every 3/5/10 s, with bounding boxes drawn over the video;
+- **Upload image** — drag and drop or file picker;
+- **Test samples** — three D-Fire test images for a quick check.
+
+Every result is the model's structured JSON with `scene_label`, fire/smoke
+flags, boxes, latency and schema validity, plus an annotated image. It runs
+entirely offline on the local GPU; camera access requires `127.0.0.1` in
+Chrome or Edge. Backend: `app/server.py`; UI: `app/dashboard.html`.
+
 ### Fast path: verify without a GPU
 
 With the dataset in place at `dfire/` and the small derived data files

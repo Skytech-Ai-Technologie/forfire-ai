@@ -24,7 +24,7 @@ def runtime_messages(record: dict, root: Path, with_answer: bool = True) -> list
             continue
         content = [
             {"type": "image", "image": str(resolve_image(record, root))}
-            if part.get("type") == "image"
+            if part.get("type") == "image" and isinstance(part.get("image"), (str, Path))
             else part
             for part in message["content"]
         ]
