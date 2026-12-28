@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import yaml  # noqa: E402
-from fastapi import FastAPI, File, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse  # noqa: E402
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
@@ -274,13 +274,38 @@ def youtube_info(url: str):
     return {k: v for k, v in info.items() if k != "resolved_at"}
 
 
-@app.post("/youtube/frame")
-def youtube_frame(payload: YouTubeFrame):
-    """Extract one frame at a timestamp from a YouTube video and analyse it."""
+@app.get("/youtube/stream")
+def youtube_stream(url: str, request: Request):
+    """Proxy the direct video stream through localhost (same-origin playback)."""
+    import requests
+
+    info = _resolve_youtube(url)
+    headers = {}
+    range_header = request.headers.get("range")
+    if range_header:
+        headers["Range"] = range_header
+    try:
+        upstream = requests.get(info["stream_url"], headers=headers, stream=True, timeout=30)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(502, f"Cannot reach video stream: {exc}") from exc
+    out_headers = {"Accept-Ranges": "bytes"}
+    for key in ("Content-Range", "Content-Length", "Content-Type"):
+        if key in upstream.headers:
+            out_headers[key] = upstream.headers[key]
+    return StreamingResponse(
+        upstream.iter_content(chunk_size=128 * 1024),
+        status_code=upstream.status_code,
+        media_type=out_headers.get("Content-Type", "video/mp4"),
+        headers=out_headers,
+    )
+
+
+def _youtube_frame_image(url: str, time: float):
+    """Seek to a timestamp and return (PIL image, resolved title, clamped time)."""
     import av
 
-    info = _resolve_youtube(payload.url)
-    target = max(0.0, min(payload.time, info["duration"] or payload.time))
+    info = _resolve_youtube(url)
+    target = max(0.0, min(time, info["duration"] or time))
     try:
         with av.open(info["stream_url"]) as container:
             seek_to = max(0.0, target - 3.0)
@@ -299,9 +324,25 @@ def youtube_frame(payload: YouTubeFrame):
         raise
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(502, f"Could not decode YouTube stream: {exc}") from exc
-    result = _infer(image, f"youtube:{info['title']}@{target:.1f}s")
+    return image, info["title"], target
+
+
+@app.get("/youtube/frame-image")
+def youtube_frame_image(url: str, time: float = 0.0):
+    """Return a raw JPEG frame at a timestamp (for timeline scrubbing)."""
+    image, _, _ = _youtube_frame_image(url, time)
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=85)
+    return Response(content=buffer.getvalue(), media_type="image/jpeg")
+
+
+@app.post("/youtube/frame")
+def youtube_frame(payload: YouTubeFrame):
+    """Extract one frame at a timestamp from a YouTube video and analyse it."""
+    image, title, target = _youtube_frame_image(payload.url, payload.time)
+    result = _infer(image, f"youtube:{title}@{target:.1f}s")
     result["time"] = round(target, 1)
-    result["video_title"] = info["title"]
+    result["video_title"] = title
     return result
 
 

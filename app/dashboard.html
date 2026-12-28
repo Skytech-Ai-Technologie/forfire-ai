@@ -209,6 +209,7 @@
           <div id="ytMeta" class="status-line"></div>
           <div class="stage">
             <video id="ytVideo" controls playsinline></video>
+            <img id="ytFrameImg" alt="YouTube frame" style="display:none">
             <canvas id="ytOverlay"></canvas>
             <div id="ytPlaceholder" class="placeholder"><b>YouTube video</b>Paste a YouTube link, press Load video, then analyse frames or auto-scan</div>
           </div>
@@ -219,7 +220,14 @@
             <input id="ytTime" type="number" min="0" step="1" placeholder="sec">
             <button id="btnYtTime" class="btn" disabled>Analyze at time</button>
           </div>
-          <div class="status-line">Requires internet for YouTube; all frame analysis runs locally on your GPU. If browser playback is blocked, use “Analyze at time”.</div>
+          <div class="sec-title"><span>Frame timeline — works even if browser playback is blocked</span><span id="ytSeekLabel">0 s</span></div>
+          <div class="controls">
+            <input id="ytSeek" type="range" min="0" max="100" value="0" style="flex:1;min-width:180px">
+            <select id="ytScanStep"><option value="5">5 steps</option><option value="10" selected>10 steps</option><option value="20">20 steps</option></select>
+            <button id="btnYtScan" class="btn" disabled>Scan timeline</button>
+          </div>
+          <div id="ytTimeline" class="samples" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:10px"></div>
+          <div class="status-line">Requires internet for YouTube; all frame analysis runs locally on your GPU.</div>
         </div>
 
         <div id="status" class="status-line"></div>
@@ -265,7 +273,7 @@
 <script>
 const $ = id => document.getElementById(id);
 let stream = null, busy = false, pendingFile = null, timer = null, session = [];
-let ytInfo = null, ytTimer = null, lastMirror = false;
+let ytInfo = null, ytTimer = null, lastMirror = false, seekTimer = null;
 
 function setStatus(msg, err=false){ const el=$('status'); el.textContent=msg; el.className='status-line'+(err?' error':''); }
 function fmtPct(v){ return (v*100).toFixed(1)+'%'; }
@@ -436,12 +444,15 @@ async function loadYoutube(){
     if(!r.ok) throw new Error(info.detail||'cannot load video');
     ytInfo=info; ytInfo.url=url;
     $('ytMeta').textContent=info.title+' · '+fmtTime(info.duration)+' · '+info.width+'x'+info.height;
-    $('ytVideo').src=info.stream_url;
+    $('ytVideo').src='/youtube/stream?url='+encodeURIComponent(url);
     $('ytVideo').style.display='block';
     $('ytPlaceholder').style.display='none';
-    $('btnYtFrame').disabled=false; $('btnYtTime').disabled=false;
-    $('ytTime').value='0';
-    setStatus('YouTube video loaded — play it and analyse frames');
+    $('btnYtFrame').disabled=false; $('btnYtTime').disabled=false; $('btnYtScan').disabled=false;
+    $('ytSeek').max=String(Math.max(1,Math.floor(info.duration||100)));
+    $('ytSeek').value='0'; $('ytTime').value='0';
+    $('ytTimeline').innerHTML='';
+    showFrameAt(0);
+    setStatus('YouTube video loaded — play it, scrub the timeline, or scan');
   }catch(e){ $('ytMeta').textContent='Error: '+e.message; setStatus('YouTube error: '+e.message,true); }
   finally{ $('btnYtLoad').disabled=false; }
 }
@@ -471,6 +482,49 @@ async function analyzeYtAtTime(){
   finally{ busy=false; }
 }
 
+async function showFrameAt(t){
+  if(!ytInfo) return;
+  try{
+    const url=ytInfo.url;
+    const r=await fetch('/youtube/frame-image?url='+encodeURIComponent(url)+'&time='+t);
+    if(!r.ok) throw new Error('frame unavailable');
+    const blob=await r.blob();
+    const objUrl=URL.createObjectURL(blob);
+    $('ytFrameImg').src=objUrl;
+    if($('ytVideo').error || $('ytVideo').readyState < 2){
+      $('ytVideo').style.display='none';
+      $('ytFrameImg').style.display='block';
+    }
+    $('ytPlaceholder').style.display='none';
+    $('ytSeekLabel').textContent=Math.round(t)+' s';
+  }catch(e){ setStatus('Frame preview: '+e.message,true); }
+}
+
+async function scanTimeline(){
+  if(!ytInfo || busy) return;
+  const n=Number($('ytScanStep').value)||10;
+  const dur=Number($('ytSeek').max)||100;
+  $('ytTimeline').innerHTML='';
+  let last=null;
+  for(let i=0;i<n;i++){
+    const t=Math.round(dur*i/(n-1));
+    busy=true; setStatus('Scanning timeline: frame '+(i+1)+'/'+n+' at '+t+' s…');
+    try{
+      const res=await fetch('/youtube/frame',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({url:ytInfo.url,time:t})});
+      const data=await res.json();
+      if(!res.ok) throw new Error(data.detail||'failed');
+      last=data; render(data);
+      const card=document.createElement('button'); card.className='sample';
+      card.innerHTML='<img src="'+data.annotated_image+'" alt=""><div><b>'+t+' s</b>'+data.scene_label.replace(/_/g,' ')+'</div>';
+      card.onclick=()=>{ render(data); $('ytSeek').value=t; $('ytSeekLabel').textContent=t+' s'; showFrameAt(t); };
+      $('ytTimeline').appendChild(card);
+    }catch(e){ setStatus('Scan error at '+t+' s: '+e.message,true); break; }
+    finally{ busy=false; }
+  }
+  if(last) setStatus('Timeline scan complete ('+n+' frames) — click a card to inspect');
+}
+
 function setYtAuto(){
   clearInterval(ytTimer);
   if($('ytAuto').checked && ytInfo){
@@ -482,14 +536,25 @@ function setYtAuto(){
 $('btnYtLoad').onclick=loadYoutube;
 $('btnYtFrame').onclick=captureYtFrame;
 $('btnYtTime').onclick=analyzeYtAtTime;
+$('btnYtScan').onclick=scanTimeline;
+$('ytSeek').oninput=()=>{
+  const t=Number($('ytSeek').value);
+  $('ytTime').value=t; $('ytSeekLabel').textContent=t+' s';
+  clearTimeout(seekTimer); seekTimer=setTimeout(()=>showFrameAt(t),180);
+};
 $('ytAuto').onchange=setYtAuto;
 $('ytInterval').onchange=setYtAuto;
-$('ytVideo').onerror=()=>setStatus('Browser cannot play this stream — use “Analyze at time” instead.',true);
+$('ytVideo').onerror=()=>{
+  $('ytVideo').style.display='none'; $('ytFrameImg').style.display='block';
+  setStatus('Browser video playback unavailable — use the frame timeline or “Analyze at time”.',true);
+};
 
-const initialTab = new URLSearchParams(location.search).get('tab');
+const params = new URLSearchParams(location.search);
+const initialTab = params.get('tab');
 if(initialTab && document.querySelector('.tab[data-view="'+initialTab+'"]')){
   document.querySelector('.tab[data-view="'+initialTab+'"]').click();
 }
+if(params.get('url')){ $('ytUrl').value=params.get('url'); loadYoutube(); }
 refreshHealth(); loadSummary(); setInterval(refreshHealth,15000);
 </script>
 </body>
