@@ -16,6 +16,8 @@ from __future__ import annotations
 import base64
 import io
 import json
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -57,6 +59,58 @@ _STATE = {
 
 class ImagePayload(BaseModel):
     image: str  # base64-encoded image, optionally with a data: URL prefix
+
+
+class YouTubeFrame(BaseModel):
+    url: str
+    time: float = 0.0
+
+
+_YTDLP = Path(r"C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Scripts\yt-dlp.exe")
+if not _YTDLP.is_file():
+    _YTDLP = Path(shutil.which("yt-dlp") or "")
+_YT_CACHE: dict[str, dict] = {}
+_YT_LOCK = threading.Lock()
+
+
+def _resolve_youtube(url: str) -> dict:
+    """Resolve a YouTube watch URL to a direct H.264 video URL via yt-dlp."""
+    url = url.strip()
+    if not ("youtube.com/watch" in url or "youtu.be/" in url or "youtube.com/shorts/" in url):
+        raise HTTPException(400, "Please paste a valid YouTube video URL.")
+    if not _YTDLP.is_file():
+        raise HTTPException(503, "yt-dlp is not installed.")
+    with _YT_LOCK:
+        cached = _YT_CACHE.get(url)
+        if cached and time.time() - cached["resolved_at"] < 1800:
+            return cached
+        cmd = [
+            str(_YTDLP), "--no-playlist", "--no-warnings", "--simulate",
+            "-f", "bestvideo[vcodec^=avc1][height<=720]/bestvideo[height<=720]/bestvideo",
+            "--print", "%(title)s|%(duration)s|%(format_id)s|%(width)s|%(height)s|%(url)s|%(thumbnail)s",
+            url,
+        ]
+        try:
+            out = subprocess.check_output(cmd, text=True, timeout=120, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as exc:
+            raise HTTPException(400, f"Cannot read this YouTube video: {exc.stderr.strip()[-300:]}") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise HTTPException(504, "YouTube resolution timed out.") from exc
+        parts = out.strip().split("|", 6)
+        if len(parts) < 6:
+            raise HTTPException(400, "Could not resolve the video stream.")
+        info = {
+            "title": parts[0],
+            "duration": float(parts[1] or 0),
+            "format_id": parts[2],
+            "width": int(parts[3] or 0),
+            "height": int(parts[4] or 0),
+            "stream_url": parts[5],
+            "thumbnail": parts[6] if len(parts) > 6 else "",
+            "resolved_at": time.time(),
+        }
+        _YT_CACHE[url] = info
+        return info
 
 
 def _load() -> None:
@@ -215,6 +269,43 @@ def sample(name: str):
     if not path.is_file():
         raise HTTPException(404, "sample not found")
     return FileResponse(path)
+
+
+@app.get("/youtube/info")
+def youtube_info(url: str):
+    info = _resolve_youtube(url)
+    return {k: v for k, v in info.items() if k != "resolved_at"}
+
+
+@app.post("/youtube/frame")
+def youtube_frame(payload: YouTubeFrame):
+    """Extract one frame at a timestamp from a YouTube video and analyse it."""
+    import av
+
+    info = _resolve_youtube(payload.url)
+    target = max(0.0, min(payload.time, info["duration"] or payload.time))
+    try:
+        with av.open(info["stream_url"]) as container:
+            seek_to = max(0.0, target - 3.0)
+            container.seek(int(seek_to / av.time_base), backward=True)
+            chosen = None
+            for frame in container.decode(video=0):
+                pts = float(frame.pts * frame.time_base) if frame.pts is not None else 0.0
+                if pts >= target - 0.25:
+                    chosen = frame
+                    break
+                chosen = frame
+            if chosen is None:
+                raise HTTPException(400, "Could not decode a frame at this timestamp.")
+            image = chosen.to_image().convert("RGB")
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(502, f"Could not decode YouTube stream: {exc}") from exc
+    result = _infer(image, f"youtube:{info['title']}@{target:.1f}s")
+    result["time"] = round(target, 1)
+    result["video_title"] = info["title"]
+    return result
 
 
 @app.post("/predict")

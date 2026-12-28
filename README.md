@@ -247,7 +247,13 @@ exact fine-tuned model once and serves:
 - **Live camera** — webcam frames via `getUserMedia`, manual “Analyze frame” or
   auto-scan every 3/5/10 s, with bounding boxes drawn over the video;
 - **Upload image** — drag and drop or file picker;
-- **Test samples** — three D-Fire test images for a quick check.
+- **Test samples** — three D-Fire test images for a quick check;
+- **YouTube video** — paste a YouTube URL and press *Load video*. The video
+  plays in the dashboard (via `yt-dlp` + PyAV, H.264 ≤720p); use *Analyze
+  current frame*, *Auto-scan*, or *Analyze at time* to extract an exact frame
+  server-side. This is the only feature that needs internet (to reach YouTube);
+  inference still runs locally on your GPU. If browser playback is blocked,
+  *Analyze at time* works without it.
 
 Every result is the model's structured JSON with `scene_label`, fire/smoke
 flags, boxes, latency and schema validity, plus an annotated image. It runs

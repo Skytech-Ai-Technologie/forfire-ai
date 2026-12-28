@@ -57,8 +57,10 @@
   .stage video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .stage img{width:100%;height:100%;object-fit:contain}
-  .placeholder{color:var(--muted);text-align:center;padding:20px;font-size:13px}
+  .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+               color:var(--muted);text-align:center;padding:20px;font-size:13px}
   .placeholder b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+  #ytVideo{display:none}
   .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
   button.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;
              padding:9px 14px;font:inherit;font-size:13px;cursor:pointer;transition:.15s}
@@ -66,7 +68,10 @@
   button.btn.primary{background:var(--orange);border-color:var(--orange);color:#1b0d04;font-weight:700}
   button.btn.primary:hover{background:var(--orange2)}
   button.btn:disabled{opacity:.45;cursor:not-allowed}
-  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
+  select,input[type=url],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
+  input[type=url]{flex:1;min-width:220px}
+  input[type=number]{width:100px}
+  .url-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   label.toggle{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
   .drop{border:2px dashed var(--line);border-radius:12px;padding:34px 20px;text-align:center;
         cursor:pointer;transition:.15s;background:rgba(255,255,255,.01)}
@@ -158,6 +163,7 @@
           <button class="tab active" data-view="camera">Live camera</button>
           <button class="tab" data-view="upload">Upload image</button>
           <button class="tab" data-view="samples">Test samples</button>
+          <button class="tab" data-view="youtube">YouTube video</button>
         </div>
 
         <div id="view-camera" class="view active">
@@ -193,6 +199,27 @@
             <button class="sample" data-sample="WEB10500.jpg">
               <img src="/sample/WEB10500.jpg" alt=""><div><b>WEB10500</b>schema failure case</div></button>
           </div>
+        </div>
+
+        <div id="view-youtube" class="view">
+          <div class="url-row">
+            <input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+            <button id="btnYtLoad" class="btn primary">Load video</button>
+          </div>
+          <div id="ytMeta" class="status-line"></div>
+          <div class="stage">
+            <video id="ytVideo" controls playsinline></video>
+            <canvas id="ytOverlay"></canvas>
+            <div id="ytPlaceholder" class="placeholder"><b>YouTube video</b>Paste a YouTube link, press Load video, then analyse frames or auto-scan</div>
+          </div>
+          <div class="controls">
+            <button id="btnYtFrame" class="btn primary" disabled>Analyze current frame</button>
+            <label class="toggle"><input type="checkbox" id="ytAuto"> Auto-scan</label>
+            <select id="ytInterval"><option value="3">every 3 s</option><option value="5" selected>every 5 s</option><option value="10">every 10 s</option></select>
+            <input id="ytTime" type="number" min="0" step="1" placeholder="sec">
+            <button id="btnYtTime" class="btn" disabled>Analyze at time</button>
+          </div>
+          <div class="status-line">Requires internet for YouTube; all frame analysis runs locally on your GPU. If browser playback is blocked, use “Analyze at time”.</div>
         </div>
 
         <div id="status" class="status-line"></div>
@@ -238,6 +265,7 @@
 <script>
 const $ = id => document.getElementById(id);
 let stream = null, busy = false, pendingFile = null, timer = null, session = [];
+let ytInfo = null, ytTimer = null, lastMirror = false;
 
 function setStatus(msg, err=false){ const el=$('status'); el.textContent=msg; el.className='status-line'+(err?' error':''); }
 function fmtPct(v){ return (v*100).toFixed(1)+'%'; }
@@ -289,7 +317,7 @@ function render(r){
   $('rawJson').textContent = r.output_text || '{}';
   $('annotated').src = r.annotated_image;
   $('resultImg').classList.add('show');
-  drawOverlay(r.objects||[]);
+  drawOverlay(r.objects||[], lastMirror);
 
   session.push(r); if(session.length>25) session.shift();
   $('sessCount').textContent = session.length+' analyses';
@@ -302,15 +330,14 @@ function render(r){
   $('dist').innerHTML = Object.entries(counts).filter(([,c])=>c).map(([k,c])=>`<i style="width:${c/session.length*100}%;background:${colors[k]}" title="${k}: ${c}"></i>`).join('');
 }
 
-function drawOverlay(objects){
-  const c=$('overlay'), v=$('video');
+function drawOverlay(objects, mirror=false){
+  const c=mirror?$('overlay'):$('ytOverlay'), v=mirror?$('video'):$('ytVideo');
   c.width=v.videoWidth||640; c.height=v.videoHeight||480;
   const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
-  // video is CSS-mirrored; mirror box x accordingly
   for(const o of objects){
     const b=o.bbox_xywh_normalized; if(!b||b.length!==4) continue;
     const w=b[2]*c.width, h=b[3]*c.height;
-    const x=(1-b[0])*c.width-w/2, y=b[1]*c.height-h/2;
+    const x=(mirror?(1-b[0])*c.width:b[0]*c.width)-w/2, y=b[1]*c.height-h/2;
     ctx.strokeStyle=o.class==='fire'?'#ff5a00':'#78a0e0'; ctx.lineWidth=3;
     ctx.strokeRect(x,y,w,h);
     ctx.fillStyle=ctx.strokeStyle; ctx.font='bold 13px sans-serif';
@@ -333,6 +360,7 @@ async function postForm(blob, name){
 }
 
 async function captureFrame(){
+  lastMirror=true;
   const v=$('video');
   if(!v.videoWidth) return;
   const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
@@ -396,6 +424,72 @@ document.querySelectorAll('.sample').forEach(b=>b.onclick=async()=>{
   }catch(e){setStatus('Sample error: '+e.message,true);}
 });
 
+function fmtTime(s){ s=Math.round(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+async function loadYoutube(){
+  const url=$('ytUrl').value.trim();
+  if(!url) return;
+  $('btnYtLoad').disabled=true; $('ytMeta').textContent='Resolving YouTube video…';
+  try{
+    const r=await fetch('/youtube/info?url='+encodeURIComponent(url));
+    const info=await r.json();
+    if(!r.ok) throw new Error(info.detail||'cannot load video');
+    ytInfo=info; ytInfo.url=url;
+    $('ytMeta').textContent=info.title+' · '+fmtTime(info.duration)+' · '+info.width+'x'+info.height;
+    $('ytVideo').src=info.stream_url;
+    $('ytVideo').style.display='block';
+    $('ytPlaceholder').style.display='none';
+    $('btnYtFrame').disabled=false; $('btnYtTime').disabled=false;
+    $('ytTime').value='0';
+    setStatus('YouTube video loaded — play it and analyse frames');
+  }catch(e){ $('ytMeta').textContent=''; setStatus('YouTube error: '+e.message,true); }
+  finally{ $('btnYtLoad').disabled=false; }
+}
+
+async function captureYtFrame(){
+  lastMirror=false;
+  const v=$('ytVideo');
+  if(!v.videoWidth) return;
+  const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  await postForm(blob,'youtube.jpg');
+}
+
+async function analyzeYtAtTime(){
+  if(!ytInfo || busy) return;
+  const t=Number($('ytTime').value)||0;
+  lastMirror=false; busy=true; setStatus('Extracting frame at '+t+' s and analysing…');
+  try{
+    const res=await fetch('/youtube/frame',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:ytInfo.url||$('ytUrl').value.trim(),time:t})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||'frame extraction failed');
+    render(data); setStatus('Frame at '+t+' s analysed in '+data.seconds.toFixed(2)+' s');
+    refreshHealth();
+  }catch(e){ setStatus('Error: '+e.message,true); }
+  finally{ busy=false; }
+}
+
+function setYtAuto(){
+  clearInterval(ytTimer);
+  if($('ytAuto').checked && ytInfo){
+    ytTimer=setInterval(()=>{ if(!busy && $('ytVideo').readyState>=2 && !$('ytVideo').paused) captureYtFrame(); },
+                        Number($('ytInterval').value)*1000);
+  }
+}
+
+$('btnYtLoad').onclick=loadYoutube;
+$('btnYtFrame').onclick=captureYtFrame;
+$('btnYtTime').onclick=analyzeYtAtTime;
+$('ytAuto').onchange=setYtAuto;
+$('ytInterval').onchange=setYtAuto;
+$('ytVideo').onerror=()=>setStatus('Browser cannot play this stream — use “Analyze at time” instead.',true);
+
+const initialTab = new URLSearchParams(location.search).get('tab');
+if(initialTab && document.querySelector('.tab[data-view="'+initialTab+'"]')){
+  document.querySelector('.tab[data-view="'+initialTab+'"]').click();
+}
 refreshHealth(); loadSummary(); setInterval(refreshHealth,15000);
 </script>
 </body>
