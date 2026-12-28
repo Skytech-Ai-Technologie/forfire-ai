@@ -38,6 +38,17 @@ from forfire.inference.postprocess import parse_answer  # noqa: E402
 
 CONFIG = ROOT / "configs" / "train_qwen3vl_2b.yaml"
 ADAPTER = ROOT / "outputs" / "adapters" / "full_e1_visionlora"
+YOLO_WEIGHTS = ROOT / "runs" / "detect" / "yolo26n_dfire" / "weights" / "best.pt"
+if not YOLO_WEIGHTS.is_file():
+    YOLO_WEIGHTS = ROOT / "weights" / "yolo26n.pt"
+YOLO_CONF = 0.15  # validation-tuned threshold from yolo26n_dfire_tuned_test.json
+# Identical scene-label derivation used in scripts/tune_yolo_threshold.py and evaluate_yolo.py
+SCENE_BY_CLASSES = {
+    frozenset(): "neither",
+    frozenset(["fire"]): "fire_only",
+    frozenset(["smoke"]): "smoke_only",
+    frozenset(["fire", "smoke"]): "fire_and_smoke",
+}
 DASHBOARD = Path(__file__).resolve().parent / "dashboard.html"
 METRICS = ROOT / "outputs" / "metrics" / "full_e1_visionlora_test.json"
 SAMPLES = ROOT / "dfire" / "images" / "test"
@@ -55,25 +66,42 @@ _STATE = {
     "latencies": deque(maxlen=100),
     "history": deque(maxlen=25),
 }
+_YOLO_LOCK = threading.Lock()
+_YOLO_STATE = {
+    "status": "idle",
+    "model": None,
+    "load_seconds": None,
+    "error": None,
+    "requests": 0,
+    "latencies": deque(maxlen=100),
+}
 
 
 class ImagePayload(BaseModel):
     image: str  # base64-encoded image, optionally with a data: URL prefix
 
 
+class DetectPayload(BaseModel):
+    image: str  # base64-encoded image, optionally with a data: URL prefix
+    annotated: bool = False  # skip the annotated JPEG on hot real-time frames
+
+
 class YouTubeFrame(BaseModel):
     url: str
     time: float = 0.0
+    engine: str = "vlm"
 
 
-_YTDLP = Path(r"C:\Users\LENOVO\AppData\Local\Programs\Python\Python311\Scripts\yt-dlp.exe")
+_YTDLP = Path(shutil.which("yt-dlp") or "")
 if not _YTDLP.is_file():
-    _YTDLP = Path(shutil.which("yt-dlp") or "")
+    _YTDLP = Path(sys.executable).parent / "Scripts" / "yt-dlp.exe"
+if not _YTDLP.is_file():
+    _YTDLP = Path.home() / "AppData" / "Local" / "Programs" / "Python" / "Python311" / "Scripts" / "yt-dlp.exe"
 _YT_CACHE: dict[str, dict] = {}
 _YT_LOCK = threading.Lock()
 
 
-def _resolve_youtube(url: str) -> dict:
+def _resolve_youtube(url: str, force_refresh: bool = False) -> dict:
     """Resolve a YouTube watch URL to a direct H.264 video URL via yt-dlp."""
     url = url.strip()
     if not ("youtube.com/watch" in url or "youtu.be/" in url or "youtube.com/shorts/" in url):
@@ -82,7 +110,7 @@ def _resolve_youtube(url: str) -> dict:
         raise HTTPException(503, "yt-dlp is not installed.")
     with _YT_LOCK:
         cached = _YT_CACHE.get(url)
-        if cached and time.time() - cached["resolved_at"] < 1800:
+        if not force_refresh and cached and time.time() - cached["resolved_at"] < 1800:
             return cached
         cmd = [
             str(_YTDLP), "--no-playlist", "--no-warnings", "--simulate",
@@ -104,10 +132,87 @@ def _resolve_youtube(url: str) -> dict:
             "height": int(meta.get("height") or 0),
             "stream_url": meta.get("url", ""),
             "thumbnail": meta.get("thumbnail", ""),
+            "http_headers": meta.get("http_headers") or {},
             "resolved_at": time.time(),
         }
         _YT_CACHE[url] = info
         return info
+
+
+class _HttpRangeFile(io.RawIOBase):
+    """Seekable file-like reader over HTTP Range requests for PyAV.
+
+    GoogleVideo often rejects libavformat's direct HTTP requests with 403 while
+    accepting standard Range requests, and ranged chunks are much faster than a
+    single full-file GET. A 1 MB look-ahead buffer keeps seeks/decodes smooth.
+    """
+    CHUNK = 1024 * 1024
+
+    def __init__(self, url: str, headers: dict, size: int, yt_url: str = ""):
+        import requests
+
+        self._requests = requests
+        self.url = url
+        self.headers = headers
+        self.yt_url = yt_url
+        self.size = size
+        self.pos = 0
+        self._buf = b""
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        base = 0 if whence == 0 else self.pos if whence == 1 else self.size
+        self.pos = max(0, min(self.size, base + offset))
+        self._buf = b""
+        return self.pos
+
+    def _fetch(self, start: int, length: int) -> bytes:
+        end = min(self.size - 1, start + max(self.CHUNK, length) - 1)
+        for attempt in range(3):
+            resp = self._requests.get(
+                self.url, headers={**self.headers, "Range": f"bytes={start}-{end}"}, timeout=30
+            )
+            if resp.status_code in (403, 429) and self.yt_url and attempt < 2:
+                # GoogleVideo occasionally invalidates a signed stream URL; refresh once.
+                info = _resolve_youtube(self.yt_url, force_refresh=True)
+                self.url = info["stream_url"]
+                self.headers = info.get("http_headers") or {}
+                continue
+            resp.raise_for_status()
+            return resp.content
+        raise RuntimeError("Could not fetch YouTube byte range after refresh.")
+
+    def read(self, n: int = -1) -> bytes:
+        if n == 0 or self.pos >= self.size:
+            return b""
+        want = (self.size - self.pos) if n < 0 else min(n, self.size - self.pos)
+        if len(self._buf) < want:
+            self._buf += self._fetch(self.pos + len(self._buf), want - len(self._buf))
+        out, self._buf = self._buf[:want], self._buf[want:]
+        self.pos += len(out)
+        return out
+
+
+def _av_open(stream_url: str, http_headers: dict | None = None, yt_url: str = ""):
+    """Open a GoogleVideo stream for PyAV via seekable HTTP Range requests."""
+    import av
+    import requests
+
+    headers = http_headers or {}
+    size = int(requests.head(stream_url, headers=headers, timeout=20).headers.get("Content-Length") or 0)
+    if size <= 0:
+        probe = requests.get(stream_url, headers={**headers, "Range": "bytes=0-0"}, timeout=20)
+        cr = probe.headers.get("Content-Range", "")
+        size = int(cr.split("/")[-1]) if "/" in cr else 0
+    return av.open(_HttpRangeFile(stream_url, headers, size, yt_url=yt_url))
 
 
 def _load() -> None:
@@ -133,30 +238,39 @@ def _load() -> None:
             raise
 
 
-def _draw_boxes(image: Image.Image, parsed: dict) -> Image.Image:
+def _draw_objects(image: Image.Image, objects: list) -> Image.Image:
+    """Draw normalized xywh boxes: orange = fire, blue = smoke."""
     image = image.convert("RGB")
     draw = ImageDraw.Draw(image)
-    answer = parsed.get("answer")
-    if isinstance(answer, dict):
-        for obj in answer.get("objects", []) if isinstance(answer.get("objects"), list) else []:
-            box = obj.get("bbox_xywh_normalized") if isinstance(obj, dict) else None
-            if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
-                continue
-            x, y, w, h = box
-            rect = [(x - w / 2) * image.width, (y - h / 2) * image.height,
-                    (x + w / 2) * image.width, (y + h / 2) * image.height]
-            color = (255, 90, 0) if obj.get("class") == "fire" else (120, 150, 220)
-            draw.rectangle(rect, outline=color, width=max(2, image.width // 300))
-            label = str(obj.get("class", "")).upper()
-            draw.rectangle([rect[0], max(0, rect[1] - 16), rect[0] + len(label) * 8 + 8, rect[1]],
-                           fill=color)
-            draw.text((rect[0] + 4, max(0, rect[1] - 14)), label, fill=(255, 255, 255))
+    for obj in objects:
+        if not isinstance(obj, dict):
+            continue
+        box = obj.get("bbox_xywh_normalized")
+        if not (isinstance(box, list) and len(box) == 4 and all(isinstance(v, (int, float)) for v in box)):
+            continue
+        x, y, w, h = box
+        rect = [(x - w / 2) * image.width, (y - h / 2) * image.height,
+                (x + w / 2) * image.width, (y + h / 2) * image.height]
+        color = (255, 90, 0) if obj.get("class") == "fire" else (120, 150, 220)
+        draw.rectangle(rect, outline=color, width=max(2, image.width // 300))
+        label = str(obj.get("class", "")).upper()
+        draw.rectangle([rect[0], max(0, rect[1] - 16), rect[0] + len(label) * 8 + 8, rect[1]],
+                       fill=color)
+        draw.text((rect[0] + 4, max(0, rect[1] - 14)), label, fill=(255, 255, 255))
     return image
 
 
-def _annotated_data_url(image: Image.Image) -> str:
+def _draw_boxes(image: Image.Image, parsed: dict) -> Image.Image:
+    answer = parsed.get("answer")
+    objects = answer.get("objects", []) if isinstance(answer, dict) else []
+    return _draw_objects(image, objects if isinstance(objects, list) else [])
+
+
+def _annotated_data_url(image: Image.Image, max_width: int = 0, quality: int = 88) -> str:
+    if max_width and image.width > max_width:
+        image = image.resize((max_width, round(image.height * max_width / image.width)), Image.Resampling.LANCZOS)
     buffer = io.BytesIO()
-    image.save(buffer, format="JPEG", quality=88)
+    image.save(buffer, format="JPEG", quality=quality)
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
@@ -210,6 +324,83 @@ def _infer(image: Image.Image, source: str) -> dict:
     return response
 
 
+def _yolo_load():
+    """Load the trained YOLO26n detector once (fast, ~11 ms/frame on GPU)."""
+    if _YOLO_STATE["model"] is not None:
+        return _YOLO_STATE["model"]
+    with _YOLO_LOCK:
+        if _YOLO_STATE["model"] is not None:
+            return _YOLO_STATE["model"]
+        _YOLO_STATE["status"] = "loading"
+        try:
+            import numpy as np
+            from ultralytics import YOLO
+
+            started = time.time()
+            model = YOLO(str(YOLO_WEIGHTS))
+            # Warm up CUDA kernels so the first live frame is not a 2 s outlier.
+            model.predict(np.zeros((64, 64, 3), dtype=np.uint8), conf=YOLO_CONF,
+                          verbose=False, device=0 if torch_cuda_available() else "cpu")
+            _YOLO_STATE["model"] = model
+            _YOLO_STATE["load_seconds"] = round(time.time() - started, 2)
+            _YOLO_STATE["status"] = "ready"
+            return model
+        except Exception as exc:  # noqa: BLE001
+            _YOLO_STATE["status"] = "error"
+            _YOLO_STATE["error"] = f"{type(exc).__name__}: {exc}"
+            raise
+
+
+def torch_cuda_available() -> bool:
+    import torch
+    return bool(torch.cuda.is_available())
+
+
+def _yolo_detect(image: Image.Image, source: str, annotated: bool = False) -> dict:
+    """Run the trained YOLO26n detector and return the same schema as VLM _infer."""
+    model = _yolo_load()
+    with _YOLO_LOCK:
+        started = time.time()
+        result = model.predict(image.convert("RGB"), conf=YOLO_CONF, verbose=False,
+                               device=0 if torch_cuda_available() else "cpu")[0]
+        names = model.names
+        orig_h, orig_w = result.orig_shape
+        objects = []
+        for box in result.boxes:
+            x1, y1, x2, y2 = (float(v) for v in box.xyxy[0].tolist())
+            objects.append({
+                "class": str(names[int(box.cls[0])]).lower(),
+                "bbox_xywh_normalized": [(x1 + x2) / 2 / orig_w, (y1 + y2) / 2 / orig_h,
+                                         (x2 - x1) / orig_w, (y2 - y1) / orig_h],
+                "confidence": round(float(box.conf[0]), 3),
+            })
+        seconds = round(time.time() - started, 3)
+    classes = frozenset(o["class"] for o in objects)
+    scene_label = SCENE_BY_CLASSES[classes]
+    answer = {"scene_label": scene_label, "fire_detected": "fire" in classes,
+              "smoke_detected": "smoke" in classes, "objects": objects}
+    response = {
+        "source": source,
+        "engine": "yolo26n",
+        "model": str(YOLO_WEIGHTS.relative_to(ROOT)).replace("\\", "/"),
+        "confidence_threshold": YOLO_CONF,
+        "scene_label": scene_label,
+        "fire_detected": answer["fire_detected"],
+        "smoke_detected": answer["smoke_detected"],
+        "objects": objects,
+        "schema_valid": True,
+        "errors": [],
+        "output_text": json.dumps(answer),
+        "seconds": seconds,
+        "timestamp": time.strftime("%H:%M:%S"),
+    }
+    if annotated:
+        response["annotated_image"] = _annotated_data_url(_draw_objects(image, objects))
+    _YOLO_STATE["requests"] += 1
+    _YOLO_STATE["latencies"].append(seconds)
+    return response
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
     return FileResponse(DASHBOARD)
@@ -227,6 +418,14 @@ def health():
         "requests": _STATE["requests"],
         "avg_latency": round(sum(_STATE["latencies"]) / len(_STATE["latencies"]), 2)
         if _STATE["latencies"] else None,
+        "yolo_status": _YOLO_STATE["status"],
+        "yolo_model": str(YOLO_WEIGHTS.relative_to(ROOT)).replace("\\", "/"),
+        "yolo_conf": YOLO_CONF,
+        "yolo_load_seconds": _YOLO_STATE["load_seconds"],
+        "yolo_requests": _YOLO_STATE["requests"],
+        "yolo_avg_latency": round(sum(_YOLO_STATE["latencies"]) / len(_YOLO_STATE["latencies"]), 4)
+        if _YOLO_STATE["latencies"] else None,
+        "yolo_error": _YOLO_STATE["error"],
     }
 
 
@@ -271,7 +470,7 @@ def sample(name: str):
 @app.get("/youtube/info")
 def youtube_info(url: str):
     info = _resolve_youtube(url)
-    return {k: v for k, v in info.items() if k != "resolved_at"}
+    return {k: v for k, v in info.items() if k not in ("resolved_at", "http_headers")}
 
 
 @app.get("/youtube/stream")
@@ -280,7 +479,7 @@ def youtube_stream(url: str, request: Request):
     import requests
 
     info = _resolve_youtube(url)
-    headers = {}
+    headers = dict(info.get("http_headers") or {})
     range_header = request.headers.get("range")
     if range_header:
         headers["Range"] = range_header
@@ -307,7 +506,7 @@ def _youtube_frame_image(url: str, time: float):
     info = _resolve_youtube(url)
     target = max(0.0, min(time, info["duration"] or time))
     try:
-        with av.open(info["stream_url"]) as container:
+        with _av_open(info["stream_url"], info.get("http_headers"), yt_url=url) as container:
             seek_to = max(0.0, target - 3.0)
             container.seek(int(seek_to / av.time_base), backward=True)
             chosen = None
@@ -340,10 +539,105 @@ def youtube_frame_image(url: str, time: float = 0.0):
 def youtube_frame(payload: YouTubeFrame):
     """Extract one frame at a timestamp from a YouTube video and analyse it."""
     image, title, target = _youtube_frame_image(payload.url, payload.time)
-    result = _infer(image, f"youtube:{title}@{target:.1f}s")
+    if payload.engine == "yolo":
+        result = _yolo_detect(image, f"youtube:{title}@{target:.1f}s", annotated=True)
+    else:
+        result = _infer(image, f"youtube:{title}@{target:.1f}s")
     result["time"] = round(target, 1)
     result["video_title"] = title
     return result
+
+
+@app.get("/youtube/live-stream")
+def youtube_live_stream(url: str, start: float = 0.0, fps: float = 8.0,
+                        speed: float = 1.0, max_seconds: float = 0.0):
+    """Server-side real-time YouTube decoding + YOLO26n detections (SSE).
+
+    Works even when the browser cannot play the YouTube stream directly: the
+    server decodes frames with PyAV, runs the trained YOLO detector on each
+    sampled frame, and streams JPEG frames with boxes plus detection metadata.
+    """
+    import av
+
+    info = _resolve_youtube(url)
+    _yolo_load()
+    duration = info["duration"] or 0.0
+    start = max(0.0, start)
+    rate = max(1.0, min(30.0, fps))
+    step = 1.0 / rate
+    pace = max(0.25, min(8.0, speed))
+    stop_at = min(duration, start + max_seconds) if max_seconds > 0 else (duration or 1e9)
+
+    def events():
+        first_pts = None
+        wall_start = time.monotonic()
+        next_sample = start
+        try:
+            with _av_open(info["stream_url"], info.get("http_headers"), yt_url=url) as container:
+                seek_to = max(0.0, start - 3.0)
+                container.seek(int(seek_to / av.time_base), backward=True)
+                for frame in container.decode(video=0):
+                    pts = float(frame.pts * frame.time_base) if frame.pts is not None else 0.0
+                    if pts < start - 0.25:
+                        continue
+                    if pts > stop_at:
+                        break
+                    if pts + 1e-6 < next_sample:
+                        continue
+                    if first_pts is None:
+                        first_pts = pts
+                        wall_start = time.monotonic()
+                    wait = wall_start + (pts - first_pts) / pace - time.monotonic()
+                    if wait > 0:
+                        time.sleep(min(wait, 2.0))
+                    image = frame.to_image().convert("RGB")
+                    result = _yolo_detect(image, f"youtube-live:{info['title']}@{pts:.1f}s", annotated=True)
+                    # Compact frames for smooth 8-10 FPS streaming over localhost.
+                    result["annotated_image"] = _annotated_data_url(
+                        _decode_base64_image(result["annotated_image"]), max_width=960, quality=78
+                    )
+                    result["time"] = round(pts, 2)
+                    result["duration"] = round(duration, 2)
+                    result["sample_fps"] = round(rate, 1)
+                    yield "data: " + json.dumps(result) + "\n\n"
+                    next_sample = pts + step
+            yield "event: done\ndata: {}\n\n"
+        except GeneratorExit:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            yield "event: error\ndata: " + json.dumps({"detail": str(exc)}) + "\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def _decode_base64_image(raw: str) -> Image.Image:
+    if "," in raw and raw.startswith("data:"):
+        raw = raw.split(",", 1)[1]
+    try:
+        image = Image.open(io.BytesIO(base64.b64decode(raw)))
+        image.load()
+        return image
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, f"cannot decode image: {exc}") from exc
+
+
+@app.post("/yolo/detect")
+def yolo_detect(payload: DetectPayload):
+    """Fast real-time YOLO26n detection on a base64 JPEG (no annotated image by default)."""
+    image = _decode_base64_image(payload.image)
+    return _yolo_detect(image, "live", annotated=payload.annotated)
+
+
+@app.post("/yolo/predict")
+async def yolo_predict(file: UploadFile = File(...)):
+    data = await file.read()
+    try:
+        image = Image.open(io.BytesIO(data))
+        image.load()
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, f"cannot read image: {exc}") from exc
+    return _yolo_detect(image, file.filename or "upload", annotated=True)
 
 
 @app.post("/predict")
@@ -359,15 +653,7 @@ async def predict_upload(file: UploadFile = File(...)):
 
 @app.post("/predict-base64")
 def predict_base64(payload: ImagePayload):
-    raw = payload.image
-    if "," in raw and raw.startswith("data:"):
-        raw = raw.split(",", 1)[1]
-    try:
-        image = Image.open(io.BytesIO(base64.b64decode(raw)))
-        image.load()
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(400, f"cannot decode image: {exc}") from exc
-    return _infer(image, "camera")
+    return _infer(_decode_base64_image(payload.image), "camera")
 
 
 @app.exception_handler(RuntimeError)

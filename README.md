@@ -238,27 +238,35 @@ python scripts/run_inference.py --image dfire/images/test/WEB11330.jpg \
        --adapter outputs/adapters/full_e1_visionlora
 ```
 
-### ForFire AI dashboard (real-time camera and image upload)
+### ForFire AI dashboard (real-time camera, images and YouTube video)
 
 Double-click `13_RUN_ForFire_AI_Dashboard.cmd` (or run
 `python -m uvicorn app.server:app --host 127.0.0.1 --port 8000` with the
-Unsloth Python) and open **http://127.0.0.1:8000**. The dashboard loads the
-exact fine-tuned model once and serves:
-- **Live camera** — webcam frames via `getUserMedia`, manual “Analyze frame” or
-  auto-scan every 3/5/10 s, with bounding boxes drawn over the video;
-- **Upload image** — drag and drop or file picker;
-- **Test samples** — three D-Fire test images for a quick check;
-- **YouTube video** — paste a YouTube URL and press *Load video*. The video
-  plays in the dashboard (via `yt-dlp` + PyAV, H.264 ≤720p); use *Analyze
-  current frame*, *Auto-scan*, or *Analyze at time* to extract an exact frame
-  server-side. This is the only feature that needs internet (to reach YouTube);
-  inference still runs locally on your GPU. If browser playback is blocked,
-  *Analyze at time* works without it.
+Unsloth Python, which needs `ultralytics` and `opencv-python-headless` for the
+detector) and open **http://127.0.0.1:8000**. Two local models are loaded once:
+the trained **YOLO26n** detector (`runs/detect/yolo26n_dfire/weights/best.pt`,
+validation-tuned `conf=0.15`) for real-time frames, and the exact fine-tuned
+**Qwen3-VL-2B + vision&language LoRA** for structured JSON interpretation.
 
-Every result is the model's structured JSON with `scene_label`, fire/smoke
-flags, boxes, latency and schema validity, plus an annotated image. It runs
-entirely offline on the local GPU; camera access requires `127.0.0.1` in
-Chrome or Edge. Backend: `app/server.py`; UI: `app/dashboard.html`.
+- **Live camera** — default *YOLO26n* engine streams webcam frames at 8/12/20
+  FPS with ~12–20 ms inference and live bounding boxes; switch to *Qwen3-VL*
+  for structured JSON (~5 s/frame), or press *Verify with VLM* on any frame;
+- **Upload image** — drag and drop or file picker (VLM structured JSON);
+- **Test samples** — three D-Fire test images for a quick check;
+- **YouTube video** — paste a YouTube URL and press *Load video*, then
+  *Start real-time detection*. The server resolves an H.264 ≤720p stream with
+  `yt-dlp`, decodes frames with PyAV over seekable HTTP range requests, and
+  streams live YOLO26n detections (annotated frames + scene/flags/boxes) over
+  Server-Sent Events at 5/8/12 FPS and 1×/2×/4× speed. This works even when
+  browser `<video>` playback is blocked. *Analyze at time*, *Scan timeline* and
+  *Analyze current frame* also support selecting the YOLO or VLM engine;
+  *Play in browser* toggles native playback. YouTube is the only feature that
+  needs internet; all inference runs locally on the GPU.
+
+Every result reports `scene_label`, fire/smoke flags, boxes, latency and schema
+validity. The dashboard runs entirely offline on the local GPU; camera access
+requires `127.0.0.1` in Chrome or Edge. Backend: `app/server.py`; UI:
+`app/dashboard.html`.
 
 ### Fast path: verify without a GPU
 
