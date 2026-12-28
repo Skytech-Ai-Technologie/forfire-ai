@@ -49,9 +49,14 @@ def main() -> int:
     env = dict(os.environ)
     env["TEXINPUTS"] = "./texmf//;..//;"
     for _ in range(2):
-        run(["pdflatex", "-interaction=nonstopmode", "../main.tex"], cwd=build, env=env)
+        run(["pdflatex", "-synctex=1", "-interaction=nonstopmode", "../main.tex"], cwd=build, env=env)
     shutil.copyfile(build / "main.pdf", ROOT / "paper" / "ForFire_manuscript.pdf")
     shutil.copyfile(build / "main.docx", ROOT / "paper" / "ForFire_manuscript.docx")
+    # Keep SyncTeX data next to both PDFs so inverse search (PDF -> main.tex)
+    # works in TeXstudio / VS Code from either copy.
+    synctex = build / "main.synctex.gz"
+    if synctex.is_file():
+        shutil.copyfile(synctex, ROOT / "paper" / "ForFire_manuscript.synctex.gz")
     numbers = (ROOT / "paper" / "numbers.tex").read_text(encoding="utf-8")
     pending = sum(1 for line in numbers.splitlines() if "\\pending" in line)
     print(f"paper/numbers.tex: {pending} placeholders")

@@ -288,3 +288,20 @@ for the reported runs is in `configs/` (`train_qwen3vl_2b.yaml`,
 Note: the JSON files were scrubbed of machine-specific absolute paths
 (e.g. `C:\Users\...`) before publication; only path strings
 changed, no numeric value was edited.
+
+## Editing the manuscript: PDF -> .tex jump (SyncTeX)
+
+`scripts/build_paper.py` compiles with `-synctex=1` and copies the sync file
+next to both `paper/build/main.pdf` and `paper/ForFire_manuscript.pdf`.
+
+- **TeXstudio (recommended, already installed):** open `paper/main.tex`, press
+  F5 / Build & View to show `paper/build/main.pdf` in the embedded viewer, then
+  **Ctrl+Click (or Ctrl+Right-click) on a word in the PDF** — the cursor moves
+  to the corresponding line in `paper/main.tex`. Ctrl+Click in the editor jumps
+  back to the PDF.
+- **From any PDF viewer:** select/copy a word or sentence from the PDF and run
+  `python scripts/goto_tex.py "the text you copied"` (or double-click
+  `12_GOTO_tex.cmd` and paste it). It strips LaTeX markup while tracking source
+  line/column and opens TeXstudio at the exact matching text. Add
+  `--editor vscode` to use VS Code instead. For an exact SyncTeX point:
+  `python scripts/goto_tex.py --pdf-point 5:200:300`.
