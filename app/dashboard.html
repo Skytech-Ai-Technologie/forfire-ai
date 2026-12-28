@@ -240,6 +240,7 @@
           <button class="tab" data-view="upload">Upload image</button>
           <button class="tab" data-view="samples">Test samples</button>
           <button class="tab" data-view="youtube">YouTube video</button>
+          <button class="tab" data-view="localvideo">Upload video</button>
         </div>
 
         <div id="view-camera" class="view active">
@@ -339,6 +340,35 @@
           <div class="status-line">Requires internet for YouTube; all frame analysis runs locally on your GPU with the trained YOLO26n detector.</div>
         </div>
 
+        <div id="view-localvideo" class="view">
+          <div class="engine-row">
+            <span class="label">Detection engine</span>
+            <select disabled><option>YOLO26n — real-time video detection</option></select>
+            <span id="lvLive" class="live-pill off"><span class="dot"></span><span id="lvLiveText">IDLE</span></span>
+          </div>
+          <div id="lvDrop" class="drop">
+            <b>Drop a video here or click to choose</b>
+            <span>MP4 / MOV / MKV / AVI / WEBM — up to 500 MB, analysed locally</span>
+            <input id="lvFile" type="file" accept="video/*" hidden>
+          </div>
+          <div id="lvMeta" class="status-line"></div>
+          <div class="stage">
+            <img id="lvFrameImg" alt="Uploaded video frame" style="display:none">
+            <div id="lvPlaceholder" class="placeholder"><b>Upload a video</b>Choose a local video, then start real-time YOLO26n detection</div>
+          </div>
+          <div class="controls">
+            <button id="btnLvLive" class="btn primary" disabled>Start real-time detection</button>
+            <button id="btnLvStop" class="btn" disabled>Stop</button>
+            <select id="lvFps"><option value="5">5 FPS</option><option value="8" selected>8 FPS</option><option value="12">12 FPS</option></select>
+            <select id="lvSpeed"><option value="1" selected>1× speed</option><option value="2">2×</option><option value="4">4×</option></select>
+          </div>
+          <div class="sec-title"><span>Start time</span><span id="lvSeekLabel">0:00</span></div>
+          <div class="controls">
+            <input id="lvSeek" type="range" min="0" max="100" value="0" style="flex:1;min-width:180px">
+          </div>
+          <div class="status-line">Video stays on this machine — decoded and analysed locally on your GPU, never uploaded to the cloud.</div>
+        </div>
+
         <div id="status" class="status-line"></div>
         <div id="resultImg" class="result-img">
           <img id="annotated" alt="Annotated prediction"><div class="cap">Predicted boxes — orange: fire · blue: smoke</div>
@@ -393,6 +423,7 @@ let stream = null, busy = false, pendingFile = null, timer = null, session = [];
 let ytInfo = null, ytTimer = null, lastMirror = false, seekTimer = null;
 let camLiveTimer = null, camInFlight = false, camFrames = 0, camFpsStart = 0;
 let ytEventSource = null, ytLiveRunning = false, ytLiveFrames = 0, ytLiveStart = 0;
+let lvInfo = null, lvEventSource = null, lvRunning = false, lvFrames = 0, lvFpsStart = 0, lvPendingFile = null;
 
 function setStatus(msg, err=false){ const el=$('status'); el.textContent=msg; el.className='status-line'+(err?' error':''); }
 function fmtPct(v){ return (v*100).toFixed(1)+'%'; }
@@ -639,6 +670,14 @@ $('camEngine').onchange=()=>{
 };
 
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  if(b.dataset.view==='youtube'){
+    if(lvRunning) stopLvLive();
+  }else if(b.dataset.view==='localvideo'){
+    if(ytLiveRunning) stopYtLive();
+  }else{
+    if(ytLiveRunning) stopYtLive();
+    if(lvRunning) stopLvLive();
+  }
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   b.classList.add('active'); $('view-'+b.dataset.view).classList.add('active');
@@ -860,6 +899,80 @@ $('ytVideo').onerror=()=>{
   $('ytVideo').style.display='none'; $('ytFrameImg').style.display='block';
   setStatus('Browser playback unavailable — real-time YOLO detection still works via server frames.',true);
 };
+// ---------- Uploaded local video (real-time YOLO26n) ----------
+function stopLvLive(){
+  if(lvEventSource){ lvEventSource.close(); lvEventSource=null; }
+  if(lvRunning){
+    lvRunning=false;
+    setLive('lvLive','lvLiveText',false,'IDLE');
+    $('btnLvLive').disabled=!lvInfo; $('btnLvStop').disabled=true;
+  }
+}
+
+function startLvLive(){
+  if(!lvInfo) return;
+  stopLvLive();
+  const start=Number($('lvSeek').value)||0;
+  const es=new EventSource('/video/live-stream?video_id='+encodeURIComponent(lvInfo.video_id)
+    +'&start='+start+'&fps='+$('lvFps').value+'&speed='+$('lvSpeed').value);
+  lvEventSource=es; lvRunning=true;
+  lvFrames=0; lvFpsStart=performance.now();
+  $('lvPlaceholder').style.display='none';
+  $('lvFrameImg').style.display='block';
+  setLive('lvLive','lvLiveText',true,'YOLO LIVE · connecting…');
+  $('btnLvLive').disabled=true; $('btnLvStop').disabled=false;
+  setStatus('Real-time YOLO26n detection started at '+fmtTime(start)+'…');
+  es.onmessage=ev=>{
+    let r; try{ r=JSON.parse(ev.data); }catch(e){ return; }
+    $('lvFrameImg').src=r.annotated_image;
+    $('lvSeek').value=Math.round(r.time);
+    $('lvSeekLabel').textContent=fmtTime(r.time)+' / '+fmtTime(r.duration);
+    render(r,{live:true,noOverlay:true});
+    lvFrames++;
+    const now=performance.now();
+    if(now-lvFpsStart>=1000){
+      const fps=(lvFrames*1000/(now-lvFpsStart)).toFixed(1);
+      setLive('lvLive','lvLiveText',true,'YOLO LIVE · '+fps+' FPS');
+      lvFrames=0; lvFpsStart=now;
+    }
+  };
+  es.addEventListener('done',()=>{ stopLvLive(); setStatus('Video detection finished'); });
+  es.onerror=()=>{ stopLvLive(); setStatus('Video detection stopped',true); };
+}
+
+async function uploadLocalVideo(file){
+  if(!file) return;
+  stopLvLive();
+  if(lvInfo) fetch('/video/'+encodeURIComponent(lvInfo.video_id),{method:'DELETE'}).catch(()=>{});
+  $('lvMeta').textContent='Uploading '+file.name+'…';
+  $('btnLvLive').disabled=true;
+  try{
+    const fd=new FormData(); fd.append('file',file,file.name);
+    const res=await fetch('/video/upload',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||'upload failed');
+    lvInfo=data;
+    $('lvMeta').textContent=data.filename+' · '+fmtTime(data.duration)+' · '+data.width+'x'+data.height+' · '+data.size_mb+' MB';
+    $('lvSeek').max=String(Math.max(1,Math.floor(data.duration||100)));
+    $('lvSeek').value='0'; $('lvSeekLabel').textContent='0:00 / '+fmtTime(data.duration);
+    $('lvFrameImg').style.display='none';
+    $('lvPlaceholder').style.display='flex';
+    $('btnLvLive').disabled=false;
+    setStatus('Video ready — press “Start real-time detection”');
+  }catch(e){ $('lvMeta').textContent='Error: '+e.message; setStatus('Video upload: '+e.message,true); }
+}
+
+const lvDrop=$('lvDrop'), lvFile=$('lvFile');
+lvDrop.onclick=()=>lvFile.click();
+lvDrop.ondragover=e=>{e.preventDefault();lvDrop.classList.add('over')};
+lvDrop.ondragleave=()=>lvDrop.classList.remove('over');
+lvDrop.ondrop=e=>{e.preventDefault();lvDrop.classList.remove('over');
+  if(e.dataTransfer.files[0]) uploadLocalVideo(e.dataTransfer.files[0]);};
+lvFile.onchange=()=>{ if(lvFile.files[0]) uploadLocalVideo(lvFile.files[0]); };
+$('btnLvLive').onclick=startLvLive;
+$('btnLvStop').onclick=stopLvLive;
+$('lvSeek').oninput=()=>{ $('lvSeekLabel').textContent=fmtTime(Number($('lvSeek').value))+' / '+fmtTime(lvInfo?lvInfo.duration:0); };
+
 window.addEventListener('resize',()=>{
   if(stream) drawOverlay([],true);
 });

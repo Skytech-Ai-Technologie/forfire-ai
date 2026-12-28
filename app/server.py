@@ -19,8 +19,10 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import uuid
 from collections import deque
 from pathlib import Path
 
@@ -91,6 +93,12 @@ class YouTubeFrame(BaseModel):
     time: float = 0.0
     engine: str = "vlm"
 
+
+VIDEO_UPLOAD_DIR = Path(tempfile.gettempdir()) / "forfire_video_uploads"
+VIDEO_UPLOAD_TTL = 2 * 3600
+VIDEO_MAX_MB = 500
+_VIDEO_STORE: dict[str, dict] = {}
+_VIDEO_LOCK = threading.Lock()
 
 _YTDLP = Path(shutil.which("yt-dlp") or "")
 if not _YTDLP.is_file():
@@ -566,6 +574,49 @@ def youtube_frame(payload: YouTubeFrame):
     return result
 
 
+def _detection_events(frames, title: str, duration: float, start: float,
+                      rate: float, pace: float, stop_at: float, source: str):
+    """Yield SSE events from an iterator of (pts_seconds, PIL.Image) frames."""
+    first_pts = None
+    wall_start = time.monotonic()
+    next_sample = start
+    step = 1.0 / rate
+    try:
+        for pts, image in frames:
+            if pts < start - 0.25:
+                continue
+            if pts > stop_at:
+                break
+            if pts + 1e-6 < next_sample:
+                continue
+            if first_pts is None:
+                first_pts = pts
+                wall_start = time.monotonic()
+            wait = wall_start + (pts - first_pts) / pace - time.monotonic()
+            if wait > 0:
+                time.sleep(min(wait, 2.0))
+            result = _yolo_detect(image, f"{source}:{title}@{pts:.1f}s", annotated=True)
+            # Compact frames for smooth 8-10 FPS streaming over localhost.
+            result["annotated_image"] = _annotated_data_url(
+                _decode_base64_image(result["annotated_image"]), max_width=960, quality=78
+            )
+            result["time"] = round(pts, 2)
+            result["duration"] = round(duration, 2)
+            result["sample_fps"] = round(rate, 1)
+            yield "data: " + json.dumps(result) + "\n\n"
+            next_sample = pts + step
+        yield "event: done\ndata: {}\n\n"
+    except GeneratorExit:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        yield "event: error\ndata: " + json.dumps({"detail": str(exc)}) + "\n\n"
+
+
+def _sse_response(events):
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @app.get("/youtube/live-stream")
 def youtube_live_stream(url: str, start: float = 0.0, fps: float = 8.0,
                         speed: float = 1.0, max_seconds: float = 0.0):
@@ -582,51 +633,113 @@ def youtube_live_stream(url: str, start: float = 0.0, fps: float = 8.0,
     duration = info["duration"] or 0.0
     start = max(0.0, start)
     rate = max(1.0, min(30.0, fps))
-    step = 1.0 / rate
     pace = max(0.25, min(8.0, speed))
     stop_at = min(duration, start + max_seconds) if max_seconds > 0 else (duration or 1e9)
 
-    def events():
-        first_pts = None
-        wall_start = time.monotonic()
-        next_sample = start
-        try:
-            with _av_open(info["stream_url"], info.get("http_headers"), yt_url=url) as container:
-                seek_to = max(0.0, start - 3.0)
-                container.seek(int(seek_to / av.time_base), backward=True)
-                for frame in container.decode(video=0):
-                    pts = float(frame.pts * frame.time_base) if frame.pts is not None else 0.0
-                    if pts < start - 0.25:
-                        continue
-                    if pts > stop_at:
-                        break
-                    if pts + 1e-6 < next_sample:
-                        continue
-                    if first_pts is None:
-                        first_pts = pts
-                        wall_start = time.monotonic()
-                    wait = wall_start + (pts - first_pts) / pace - time.monotonic()
-                    if wait > 0:
-                        time.sleep(min(wait, 2.0))
-                    image = frame.to_image().convert("RGB")
-                    result = _yolo_detect(image, f"youtube-live:{info['title']}@{pts:.1f}s", annotated=True)
-                    # Compact frames for smooth 8-10 FPS streaming over localhost.
-                    result["annotated_image"] = _annotated_data_url(
-                        _decode_base64_image(result["annotated_image"]), max_width=960, quality=78
-                    )
-                    result["time"] = round(pts, 2)
-                    result["duration"] = round(duration, 2)
-                    result["sample_fps"] = round(rate, 1)
-                    yield "data: " + json.dumps(result) + "\n\n"
-                    next_sample = pts + step
-            yield "event: done\ndata: {}\n\n"
-        except GeneratorExit:
-            raise
-        except Exception as exc:  # noqa: BLE001
-            yield "event: error\ndata: " + json.dumps({"detail": str(exc)}) + "\n\n"
+    def frames():
+        with _av_open(info["stream_url"], info.get("http_headers"), yt_url=url) as container:
+            container.seek(int(max(0.0, start - 3.0) / av.time_base), backward=True)
+            for frame in container.decode(video=0):
+                pts = float(frame.pts * frame.time_base) if frame.pts is not None else 0.0
+                yield pts, frame.to_image().convert("RGB")
 
-    return StreamingResponse(events(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return _sse_response(lambda: _detection_events(
+        frames(), info["title"], duration, start, rate, pace, stop_at, "youtube-live"
+    ))
+
+
+def _cleanup_video_uploads():
+    """Remove expired local video uploads (2 h TTL)."""
+    now = time.time()
+    with _VIDEO_LOCK:
+        for vid in [k for k, v in _VIDEO_STORE.items() if now - v["created_at"] > VIDEO_UPLOAD_TTL]:
+            _VIDEO_STORE.pop(vid, None)
+    if VIDEO_UPLOAD_DIR.is_dir():
+        for path in VIDEO_UPLOAD_DIR.iterdir():
+            if path.is_file() and now - path.stat().st_mtime > VIDEO_UPLOAD_TTL:
+                path.unlink(missing_ok=True)
+
+
+@app.post("/video/upload")
+async def video_upload(file: UploadFile = File(...)):
+    """Accept a local video file and return a video_id for real-time detection."""
+    import av
+
+    name = file.filename or "video.mp4"
+    ext = Path(name).suffix.lower()
+    if ext not in {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".mpeg", ".mpg"}:
+        raise HTTPException(400, "Unsupported video format (use MP4, MOV, MKV, AVI or WEBM).")
+    VIDEO_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    _cleanup_video_uploads()
+    vid = uuid.uuid4().hex
+    path = VIDEO_UPLOAD_DIR / f"{vid}{ext}"
+    size = 0
+    try:
+        with path.open("wb") as out:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > VIDEO_MAX_MB * 1024 * 1024:
+                    raise HTTPException(413, f"Video too large (max {VIDEO_MAX_MB} MB).")
+                out.write(chunk)
+        with av.open(str(path)) as container:
+            stream = container.streams.video[0]
+            duration = float(stream.duration * stream.time_base) if stream.duration else (
+                float(container.duration / av.time_base) if container.duration else 0.0
+            )
+            width, height = int(stream.width), int(stream.height)
+            fps = float(stream.average_rate or 0)
+    except HTTPException:
+        path.unlink(missing_ok=True)
+        raise
+    except Exception as exc:  # noqa: BLE001
+        path.unlink(missing_ok=True)
+        raise HTTPException(400, f"Cannot decode video: {exc}") from exc
+    with _VIDEO_LOCK:
+        _VIDEO_STORE[vid] = {"path": path, "filename": name, "duration": duration,
+                             "width": width, "height": height, "fps": fps, "created_at": time.time()}
+    return {"video_id": vid, "filename": name, "duration": round(duration, 2),
+            "width": width, "height": height, "fps": round(fps, 2), "size_mb": round(size / 1e6, 2)}
+
+
+@app.get("/video/live-stream")
+def video_live_stream(video_id: str, start: float = 0.0, fps: float = 8.0,
+                      speed: float = 1.0, max_seconds: float = 0.0):
+    """Server-side real-time YOLO26n detection on an uploaded local video (SSE)."""
+    import av
+
+    with _VIDEO_LOCK:
+        item = _VIDEO_STORE.get(video_id)
+    if not item or not item["path"].is_file():
+        raise HTTPException(404, "Uploaded video not found — please upload it again.")
+    _yolo_load()
+    path, title, duration = item["path"], item["filename"], item["duration"]
+    start = max(0.0, start)
+    rate = max(1.0, min(30.0, fps))
+    pace = max(0.25, min(8.0, speed))
+    stop_at = min(duration, start + max_seconds) if max_seconds > 0 else (duration or 1e9)
+
+    def frames():
+        with av.open(str(path)) as container:
+            container.seek(int(max(0.0, start - 3.0) / av.time_base), backward=True)
+            for frame in container.decode(video=0):
+                pts = float(frame.pts * frame.time_base) if frame.pts is not None else 0.0
+                yield pts, frame.to_image().convert("RGB")
+
+    return _sse_response(lambda: _detection_events(
+        frames(), title, duration, start, rate, pace, stop_at, "uploaded-video"
+    ))
+
+
+@app.delete("/video/{video_id}")
+def video_delete(video_id: str):
+    with _VIDEO_LOCK:
+        item = _VIDEO_STORE.pop(video_id, None)
+    if item:
+        item["path"].unlink(missing_ok=True)
+    return {"deleted": bool(item)}
 
 
 def _decode_base64_image(raw: str) -> Image.Image:

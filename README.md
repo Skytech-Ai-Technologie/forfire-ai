@@ -255,6 +255,11 @@ validation-tuned `conf=0.15`) for real-time frames, and the exact fine-tuned
   detection (~20–70 ms) or *Qwen3-VL LoRA* for structured JSON (~9–15 s on a
   laptop GPU, with a static KV cache and an optional 512 px fast mode);
 - **Test samples** — three D-Fire test images for a quick check;
+- **Upload video** — drop a local MP4/MOV/MKV/AVI/WEBM file (up to 500 MB) and
+  press *Start real-time detection*. The video is decoded server-side with PyAV
+  and streamed back as annotated frames at 5/8/12 FPS and 1×/2×/4× speed with
+  live YOLO26n detections; the file stays on this machine (temporary copy with
+  2 h TTL, never uploaded to the cloud);
 - **YouTube video** — paste a YouTube URL and press *Load video*, then
   *Start real-time detection*. The server resolves an H.264 ≤720p stream with
   `yt-dlp`, decodes frames with PyAV over seekable HTTP range requests, and
