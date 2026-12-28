@@ -247,7 +247,7 @@
             <span class="label">Detection engine</span>
             <select id="camEngine">
               <option value="yolo" selected>YOLO26n — real-time (~12 ms/frame)</option>
-              <option value="vlm">Qwen3-VL-2B LoRA — structured JSON (~5 s/frame)</option>
+              <option value="vlm">Qwen3-VL-2B LoRA — structured JSON (~13 s/frame)</option>
             </select>
             <span id="camLive" class="live-pill off"><span class="dot"></span><span id="camLiveText">IDLE</span></span>
           </div>
@@ -268,6 +268,14 @@
         </div>
 
         <div id="view-upload" class="view">
+          <div class="engine-row">
+            <span class="label">Detection engine</span>
+            <select id="uploadEngine">
+              <option value="yolo" selected>YOLO26n — fast fire detection (~20 ms)</option>
+              <option value="vlm">Qwen3-VL-2B LoRA — structured JSON (~13 s)</option>
+            </select>
+            <label class="toggle" id="fastWrap" style="display:none"><input type="checkbox" id="vlmFast"> Fast VLM (512 px)</label>
+          </div>
           <div id="drop" class="drop">
             <b>Drop an image here or click to choose</b>
             <span>JPG / PNG / WEBP — analysed locally on your GPU</span>
@@ -450,7 +458,10 @@ function render(r, opts={}){
 
   session.push(r); if(session.length>25) session.shift();
   $('sessCount').textContent = session.length+' analyses';
-  $('sessLat').textContent = (session.reduce((a,b)=>a+b.seconds,0)/session.length).toFixed(2)+' s';
+  const measured = session.filter(x=>!x.warmup);
+  $('sessLat').textContent = measured.length
+    ? (measured.reduce((a,b)=>a+b.seconds,0)/measured.length).toFixed(2)+' s'
+    : '—';
   $('sessFire').textContent = session.filter(x=>x.fire_detected).length;
   $('sessSmoke').textContent = session.filter(x=>x.smoke_detected).length;
   const counts={fire_and_smoke:0,fire_only:0,smoke_only:0,neither:0,invalid:0};
@@ -495,18 +506,38 @@ function drawOverlay(objects, mirror=false, canvas=null){
   }
 }
 
-async function postForm(blob, name){
+async function postForm(blob, name, fast=false){
   if(busy) return;
   busy=true; setStatus('Analysing with Qwen3-VL LoRA…');
   try{
     const fd=new FormData(); fd.append('file',blob,name||'live.jpg');
-    const res=await fetch('/predict',{method:'POST',body:fd});
+    const res=await fetch('/predict'+(fast?'?fast=1':''),{method:'POST',body:fd});
     const data=await res.json();
     if(!res.ok) throw new Error(data.detail||'inference failed');
-    render(data); setStatus('VLM analysis in '+data.seconds.toFixed(2)+' s');
+    render(data);
+    setStatus((data.warmup?'First VLM call includes GPU warm-up: ':'VLM analysis in ')
+      +data.seconds.toFixed(2)+' s'+(data.fast?' (512 px fast mode)':''));
     refreshHealth();
   }catch(e){ setStatus('Error: '+e.message, true); }
   finally{ busy=false; }
+}
+
+async function postYoloPredict(blob, name){
+  if(busy) return;
+  busy=true; setStatus('Detecting with YOLO26n…');
+  try{
+    const fd=new FormData(); fd.append('file',blob,name||'live.jpg');
+    const res=await fetch('/yolo/predict',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.detail||'YOLO inference failed');
+    render(data); setStatus('YOLO26n detected in '+Math.round(data.seconds*1000)+' ms');
+  }catch(e){ setStatus('Error: '+e.message, true); }
+  finally{ busy=false; }
+}
+
+async function postImage(blob, name){
+  if($('uploadEngine').value==='yolo') await postYoloPredict(blob,name);
+  else await postForm(blob,name,$('vlmFast').checked);
 }
 
 function cameraBlob(){
@@ -626,13 +657,14 @@ drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');
   if(e.dataTransfer.files[0]){pendingFile=e.dataTransfer.files[0];$('btnUpload').disabled=false;setStatus('Selected: '+pendingFile.name);}};
 file.onchange=()=>{ if(file.files[0]){pendingFile=file.files[0];$('btnUpload').disabled=false;setStatus('Selected: '+pendingFile.name);} };
-$('btnUpload').onclick=()=>{ if(pendingFile) postForm(pendingFile,pendingFile.name); };
+$('btnUpload').onclick=()=>{ if(pendingFile) postImage(pendingFile,pendingFile.name); };
+$('uploadEngine').onchange=()=>{ $('fastWrap').style.display=$('uploadEngine').value==='vlm'?'inline-flex':'none'; };
 
 document.querySelectorAll('.sample').forEach(b=>b.onclick=async()=>{
   try{
     const r=await fetch('/sample/'+b.dataset.sample);
     const blob=await r.blob();
-    await postForm(blob,b.dataset.sample);
+    await postImage(blob,b.dataset.sample);
   }catch(e){setStatus('Sample error: '+e.message,true);}
 });
 

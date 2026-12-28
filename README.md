@@ -251,7 +251,9 @@ validation-tuned `conf=0.15`) for real-time frames, and the exact fine-tuned
 - **Live camera** — default *YOLO26n* engine streams webcam frames at 8/12/20
   FPS with ~12–20 ms inference and live bounding boxes; switch to *Qwen3-VL*
   for structured JSON (~5 s/frame), or press *Verify with VLM* on any frame;
-- **Upload image** — drag and drop or file picker (VLM structured JSON);
+- **Upload image** — drag and drop or file picker; choose *YOLO26n* for fast fire
+  detection (~20–70 ms) or *Qwen3-VL LoRA* for structured JSON (~9–15 s on a
+  laptop GPU, with a static KV cache and an optional 512 px fast mode);
 - **Test samples** — three D-Fire test images for a quick check;
 - **YouTube video** — paste a YouTube URL and press *Load video*, then
   *Start real-time detection*. The server resolves an H.264 ≤720p stream with
