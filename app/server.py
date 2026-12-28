@@ -87,8 +87,7 @@ def _resolve_youtube(url: str) -> dict:
         cmd = [
             str(_YTDLP), "--no-playlist", "--no-warnings", "--simulate",
             "-f", "bestvideo[vcodec^=avc1][height<=720]/bestvideo[height<=720]/bestvideo",
-            "--print", "%(title)s|%(duration)s|%(format_id)s|%(width)s|%(height)s|%(url)s|%(thumbnail)s",
-            url,
+            "-j", url,
         ]
         try:
             out = subprocess.check_output(cmd, text=True, timeout=120, stderr=subprocess.PIPE)
@@ -96,17 +95,15 @@ def _resolve_youtube(url: str) -> dict:
             raise HTTPException(400, f"Cannot read this YouTube video: {exc.stderr.strip()[-300:]}") from exc
         except subprocess.TimeoutExpired as exc:
             raise HTTPException(504, "YouTube resolution timed out.") from exc
-        parts = out.strip().split("|", 6)
-        if len(parts) < 6:
-            raise HTTPException(400, "Could not resolve the video stream.")
+        meta = json.loads(out.strip())
         info = {
-            "title": parts[0],
-            "duration": float(parts[1] or 0),
-            "format_id": parts[2],
-            "width": int(parts[3] or 0),
-            "height": int(parts[4] or 0),
-            "stream_url": parts[5],
-            "thumbnail": parts[6] if len(parts) > 6 else "",
+            "title": meta.get("title", ""),
+            "duration": float(meta.get("duration") or 0),
+            "format_id": meta.get("format_id", ""),
+            "width": int(meta.get("width") or 0),
+            "height": int(meta.get("height") or 0),
+            "stream_url": meta.get("url", ""),
+            "thumbnail": meta.get("thumbnail", ""),
             "resolved_at": time.time(),
         }
         _YT_CACHE[url] = info

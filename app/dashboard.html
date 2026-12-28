@@ -442,7 +442,7 @@ async function loadYoutube(){
     $('btnYtFrame').disabled=false; $('btnYtTime').disabled=false;
     $('ytTime').value='0';
     setStatus('YouTube video loaded — play it and analyse frames');
-  }catch(e){ $('ytMeta').textContent=''; setStatus('YouTube error: '+e.message,true); }
+  }catch(e){ $('ytMeta').textContent='Error: '+e.message; setStatus('YouTube error: '+e.message,true); }
   finally{ $('btnYtLoad').disabled=false; }
 }
 
